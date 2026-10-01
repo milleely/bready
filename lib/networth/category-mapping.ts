@@ -2,8 +2,8 @@
  * Category Mapping Utilities
  *
  * Maps Bready expense categories to 50/30/20 budget categories:
- * - Needs: Essential expenses (groceries, utilities, healthcare, transportation, rent)
- * - Wants: Discretionary spending (dining, entertainment, shopping, travel, subscriptions, other)
+ * - Needs: Essential expenses (groceries, utilities, healthcare, transportation, rent, home-maintenance)
+ * - Wants: Discretionary spending (dining, entertainment, shopping, personal-care, gifts, travel, subscriptions, other)
  * - Other: Fallback only — any category not listed above (e.g. legacy values)
  */
 
@@ -13,12 +13,15 @@ export const EXPENSE_TO_BUDGET_MAPPING = {
     'utilities',
     'healthcare',
     'transportation',
-    'rent'
+    'rent',
+    'home-maintenance'
   ],
   wants: [
     'dining',
     'entertainment',
     'shopping',
+    'personal-care',
+    'gifts',
     'travel',
     'subscriptions',
     'other'
