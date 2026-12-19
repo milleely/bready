@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { EmptyState } from "@/components/ui/empty-state"
 import { PageHeader } from "@/components/ui/page-header"
 import { Target } from "lucide-react"
+import { monthDateBounds } from "@/lib/dates"
 
 // Lazy load dialog component (only when opened)
 const BudgetDialog = lazy(() => import("@/components/budget-dialog").then(mod => ({ default: mod.BudgetDialog })))
@@ -69,8 +70,7 @@ export function BudgetsPageContent({ month }: BudgetsPageContentProps) {
   const fetchData = async () => {
     try {
       const [year, month] = selectedMonth.split('-').map(Number)
-      const startDate = new Date(year, month - 1, 1).toISOString().split('T')[0]
-      const endDate = new Date(year, month, 0).toISOString().split('T')[0]
+      const { startDate, endDate } = monthDateBounds(selectedMonth)
 
       const [usersRes, budgetsRes, expensesRes, statsRes] = await Promise.all([
         fetch('/api/users'),

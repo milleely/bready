@@ -16,6 +16,9 @@ model Household {
   name              String             // Household name
   users             User[]             // Household members (up to 4)
   budgets           Budget[]           // Household budgets
+  statementImports  StatementImport[]
+  categoryRules     CategoryRule[]
+  importApiTokens   ImportApiToken[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 }
@@ -47,6 +50,9 @@ model Expense {
   user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   recurringExpenseId  String?           // Optional: ID of recurring expense that generated this
   recurringExpense    RecurringExpense? @relation(fields: [recurringExpenseId], references: [id], onDelete: SetNull)
+  importId            String?
+  statementImport     StatementImport?  @relation(fields: [importId], references: [id], onDelete: SetNull)
+  importFingerprint   String?
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
 
@@ -54,6 +60,8 @@ model Expense {
   @@index([category])
   @@index([date])
   @@index([recurringExpenseId])
+  @@index([importId])
+  @@unique([importFingerprint])
   // 🚀 PERFORMANCE: Composite indexes for Net Worth dashboard queries
   @@index([userId, date, isShared, category]) // User expenses with date range + category
   @@index([isShared, date, category])          // Shared expenses with date range + category
@@ -218,4 +226,89 @@ model NotificationPreference {
   updatedAt                 DateTime @updatedAt
 
   @@index([userId])
+}
+
+// ============================================================================
+// STATEMENT IMPORT MODELS (additive)
+// ============================================================================
+
+model StatementImport {
+  id            String                 @id @default(cuid())
+  householdId   String
+  household     Household              @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  sourceType    String                 // csv | pdf | image | json
+  status        String                 @default("review") // review | committed | undone | failed
+  fileName      String?
+  fileHash      String?
+  blobUrl       String?
+  defaultUserId String?
+  defaultShared Boolean                @default(false)
+  warningText   String?
+  createdBy     String                 // clerk | assistant
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  committedAt   DateTime?
+  transactions  ImportedTransaction[]
+  expenses      Expense[]
+
+  @@index([householdId])
+  @@index([status])
+  @@index([fileHash])
+}
+
+model ImportedTransaction {
+  id                   String          @id @default(cuid())
+  importId             String
+  statementImport      StatementImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+  date                 DateTime
+  amount               Float
+  description          String
+  merchant             String?
+  accountLast4         String?
+  category             String
+  categorySource       String?
+  needsReview          Boolean         @default(false)
+  userId               String
+  isShared             Boolean         @default(false)
+  included             Boolean         @default(true)
+  skipReason           String?
+  duplicateKind        String          @default("none") // none | exact | fuzzy
+  duplicateOfExpenseId String?
+  fingerprint          String
+  rawJson              String?
+  createdExpenseId     String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  @@index([importId])
+  @@index([fingerprint])
+}
+
+model CategoryRule {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  pattern     String
+  category    String
+  userId      String?
+  isShared    Boolean?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([householdId, pattern])
+  @@index([householdId])
+}
+
+model ImportApiToken {
+  id          String    @id @default(cuid())
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name        String
+  tokenHash   String    @unique
+  tokenPrefix String
+  lastUsedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([householdId])
 }

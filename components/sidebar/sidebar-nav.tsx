@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Receipt, Target, Wallet, Scale } from "lucide-react"
+import { LayoutDashboard, Receipt, Target, Wallet, Scale, Upload } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface NavItem {
@@ -15,6 +15,7 @@ interface NavItem {
 const workspaceItems: NavItem[] = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard, kbd: "G D" },
   { title: "Expenses", href: "/expenses", icon: Receipt, kbd: "G E" },
+  { title: "Import", href: "/import", icon: Upload, kbd: "G I" },
   { title: "Budgets", href: "/budgets", icon: Target, kbd: "G B" },
 ]
 

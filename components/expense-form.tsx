@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { categories } from "@/lib/utils"
+import { toCalendarDateString, todayCalendarDate } from "@/lib/dates"
 import { Plus, Repeat } from "lucide-react"
 import { toast } from "sonner"
 
@@ -54,13 +55,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
     amount: expense?.amount?.toString() || '',
     category: expense?.category || 'groceries',
     description: expense?.description || '',
-    date: expense?.date ? new Date(expense.date).toISOString().split('T')[0] : (() => {
-      const now = new Date()
-      const year = now.getFullYear()
-      const month = String(now.getMonth() + 1).padStart(2, '0')
-      const day = String(now.getDate()).padStart(2, '0')
-      return `${year}-${month}-${day}`
-    })(),
+    date: expense?.date ? toCalendarDateString(expense.date) : todayCalendarDate(),
     isShared: expense?.isShared || false,
     userId: expense?.userId || users[0]?.id || '',
   })
@@ -107,7 +102,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
         amount: expense.amount.toString(),
         category: expense.category,
         description: expense.description,
-        date: new Date(expense.date).toISOString().split('T')[0],
+        date: toCalendarDateString(expense.date),
         isShared: expense.isShared,
         userId: expense.userId,
       })
@@ -138,7 +133,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
         amount: parseFloat(formData.amount),
         category: formData.category,
         description: formData.description,
-        date: new Date(formData.date),
+        date: formData.date,
         isShared: formData.isShared,
         userId: formData.userId,
       }
@@ -173,13 +168,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
             amount: '',
             category: 'groceries',
             description: '',
-            date: (() => {
-              const now = new Date()
-              const year = now.getFullYear()
-              const month = String(now.getMonth() + 1).padStart(2, '0')
-              const day = String(now.getDate()).padStart(2, '0')
-              return `${year}-${month}-${day}`
-            })(),
+            date: todayCalendarDate(),
             isShared: false,
             userId: users[0]?.id || '',
           })

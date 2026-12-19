@@ -24,6 +24,14 @@
 
 ## In Progress
 
+### Statement import pipeline (this branch)
+
+- [x] Phase 0: `prisma migrate deploy`, baseline migrations, net-worth household scoping, expense Zod validation, calendar-date month filters
+- [x] Additive import schema, CSV/PDF/image ingest, dedup, categorization, review UI, assistant Bearer API
+- [ ] Production: Neon backup, then `npx prisma migrate resolve --applied 20251219120000_baseline_current_schema` before the first `migrate deploy`
+
+## Earlier in progress
+
 ### Phase 3: Polish & Accessibility ✨
 
 **Mobile**

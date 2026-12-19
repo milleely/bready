@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { getHouseholdId } from '@/lib/auth'
 import { validateAmount } from '@/lib/utils'
+import { parseDateBound } from '@/lib/dates'
 
 interface Settlement {
   from: {
@@ -101,8 +102,8 @@ export async function GET(request: NextRequest) {
         where: {
           isShared: true,
           date: {
-            gte: new Date(startDate),
-            lte: new Date(endDate + 'T23:59:59.999Z'),
+            gte: parseDateBound(startDate, 'start'),
+            lte: parseDateBound(endDate, 'end'),
           },
           user: { householdId },
         },

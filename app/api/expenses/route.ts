@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { getHouseholdId } from '@/lib/auth'
-import { validateAmount } from '@/lib/utils'
+import { parseDateBound } from '@/lib/dates'
+import { parseExpenseWrite } from '@/lib/expense-validation'
 import { checkBudgetThreshold } from '@/lib/notifications/budget-alerts'
 
 export async function GET(request: NextRequest) {
@@ -39,8 +40,8 @@ export async function GET(request: NextRequest) {
     // Date range filter
     if (startDate || endDate) {
       where.date = {}
-      if (startDate) where.date.gte = new Date(startDate)
-      if (endDate) where.date.lte = new Date(endDate)
+      if (startDate) where.date.gte = parseDateBound(startDate, 'start')
+      if (endDate) where.date.lte = parseDateBound(endDate, 'end')
     }
 
     // Expense type filter (shared/personal)
@@ -130,11 +131,15 @@ export async function POST(request: NextRequest) {
     if (householdId instanceof NextResponse) return householdId
 
     const body = await request.json()
+    const parsed = parseExpenseWrite(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 })
+    }
 
     // Verify the userId belongs to the authenticated user's household
     const user = await prisma.user.findFirst({
       where: {
-        id: body.userId,
+        id: parsed.data.userId,
         householdId,
       },
     })
@@ -148,12 +153,12 @@ export async function POST(request: NextRequest) {
 
     const expense = await prisma.expense.create({
       data: {
-        amount: validateAmount(body.amount),
-        category: body.category,
-        description: body.description,
-        date: new Date(body.date),
-        isShared: body.isShared,
-        userId: body.userId,
+        amount: parsed.data.amount,
+        category: parsed.data.category,
+        description: parsed.data.description,
+        date: parsed.data.date,
+        isShared: parsed.data.isShared,
+        userId: parsed.data.userId,
       },
       include: { user: true },
     })

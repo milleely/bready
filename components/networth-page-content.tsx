@@ -153,12 +153,11 @@ export function NetWorthPageContent({ initialUsers, authenticated: initialAuth, 
   const fetchDashboardData = async (userId: string) => {
     setIsLoading(true)
     try {
-      // 🚀 PERFORMANCE: Build URL with userId, householdId (skips duplicate lookup), and optional month
+      // Build URL with userId and optional month. Household is always resolved server-side.
       const currentMonth = month || getCurrentMonth()
       const prevMonth = getPreviousMonth(currentMonth)
 
       const params = new URLSearchParams({ userId })
-      if (householdId) params.set('householdId', householdId)
 
       // Fetch both months in parallel for trend comparison
       const [currentRes, prevRes] = await Promise.all([

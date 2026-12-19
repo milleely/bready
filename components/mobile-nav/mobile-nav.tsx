@@ -78,7 +78,7 @@ export function MobileNav({ month }: MobileNavProps = {}) {
   }, [lastScrollY])
 
   // Check if current page is in More menu
-  const moreMenuPages = ["/settlements", "/settings"]
+  const moreMenuPages = ["/settlements", "/settings", "/import"]
   const isMoreMenuActive = moreMenuPages.some(page => pathname === page || pathname.startsWith(page + '/'))
 
   return (
