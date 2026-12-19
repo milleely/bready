@@ -22,6 +22,10 @@ If `_prisma_migrations` still contains the old SQLite-era migration names, leave
 
 Do **not** run `prisma db push --accept-data-loss`.
 
+Preview and development Vercel environments currently share the production `DATABASE_URL`. `scripts/vercel-migrate.mjs` therefore runs `prisma migrate deploy` only when `VERCEL_ENV=production`. Preview builds skip migration so they cannot change live monthly data.
+
+The first production deploy after merge will fail with Prisma P3005 until the baseline resolve command above has been run.
+
 ## Assistant upload
 
 Create a token in Settings. Send:

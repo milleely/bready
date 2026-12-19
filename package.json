@@ -31,7 +31,7 @@
     "postinstall": "prisma generate",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build"
+    "vercel-build": "prisma generate && node scripts/vercel-migrate.mjs && next build"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.33.3",

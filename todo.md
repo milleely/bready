@@ -28,7 +28,7 @@
 
 - [x] Phase 0: `prisma migrate deploy`, baseline migrations, net-worth household scoping, expense Zod validation, calendar-date month filters
 - [x] Additive import schema, CSV/PDF/image ingest, dedup, categorization, review UI, assistant Bearer API
-- [ ] Production: Neon backup, then `npx prisma migrate resolve --applied 20251219120000_baseline_current_schema` before the first `migrate deploy`
+- [ ] Production: Neon backup, then `npx prisma migrate resolve --applied 20251219120000_baseline_current_schema` before the first production `migrate deploy`. Preview builds skip migrate because they share the production DATABASE_URL.
 
 ## Earlier in progress
 
