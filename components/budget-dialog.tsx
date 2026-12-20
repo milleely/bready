@@ -119,7 +119,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2 bg-amber-500 hover:bg-amber-600 text-white shadow-sm dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950">
+        <Button className="gap-2 ">
           <Croissant className="h-4 w-4" />
           New budget
         </Button>
@@ -134,7 +134,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="category" className="text-stone-900 dark:text-stone-100 font-semibold">Category</Label>
+              <Label htmlFor="category" className="text-foreground font-semibold">Category</Label>
               <Select value={category} onValueChange={setCategory} required>
                 <SelectTrigger id="category" className="">
                   <SelectValue placeholder="Select category" />
@@ -157,7 +157,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="amount" className="text-stone-900 dark:text-stone-100 font-semibold">Budget Amount</Label>
+              <Label htmlFor="amount" className="text-foreground font-semibold">Budget Amount</Label>
               <Input
                 id="amount"
                 type="number"
@@ -172,7 +172,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="user" className="text-stone-900 dark:text-stone-100 font-semibold">Apply To</Label>
+              <Label htmlFor="user" className="text-foreground font-semibold">Apply To</Label>
               <Select value={userId} onValueChange={setUserId} required>
                 <SelectTrigger id="user" className="">
                   <SelectValue />
@@ -198,7 +198,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
             <Button
               type="submit"
               disabled={loading}
-              className="bg-amber-500 hover:bg-amber-600 dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950 text-white font-semibold shadow-lg"
+              className="font-semibold"
             >
               {loading ? (budget ? "Updating..." : "Setting...") : (budget ? "Update Budget" : "Set Budget")}
             </Button>

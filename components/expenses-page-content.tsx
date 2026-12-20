@@ -6,7 +6,9 @@ import { monthDateBounds } from "@/lib/dates"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/ui/page-header"
-import { ChevronDown, ChevronUp, BarChart3, Plus } from "lucide-react"
+import { ChevronDown, ChevronUp, BarChart3, Plus, Upload } from "lucide-react"
+import { formatCurrency } from "@/lib/utils"
+import Link from "next/link"
 import { toast } from "sonner"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -35,6 +37,7 @@ interface Expense {
   isShared: boolean
   userId: string
   recurringExpenseId?: string | null
+  importId?: string | null
   user: User
 }
 
@@ -83,7 +86,6 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
   const [selectedUser, setSelectedUser] = useState<string | null>(null)
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [selectedType, setSelectedType] = useState<'all' | 'shared' | 'personal'>('all')
-  const [selectedRecurring, setSelectedRecurring] = useState<'all' | 'recurring' | 'one-time'>('all')
   const [minAmount, setMinAmount] = useState<number | null>(null)
   const [maxAmount, setMaxAmount] = useState<number | null>(null)
 
@@ -144,7 +146,6 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
       if (selectedUser) query += `&userId=${selectedUser}`
       if (selectedCategory) query += `&category=${selectedCategory}`
       if (selectedType !== 'all') query += `&isShared=${selectedType === 'shared'}`
-      if (selectedRecurring !== 'all') query += `&isRecurring=${selectedRecurring === 'recurring'}`
       if (minAmount !== null) query += `&minAmount=${minAmount}`
       if (maxAmount !== null) query += `&maxAmount=${maxAmount}`
 
@@ -160,7 +161,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
 
   useEffect(() => {
     fetchData()
-  }, [selectedMonth, selectedUser, selectedCategory, selectedType, selectedRecurring, minAmount, maxAmount])
+  }, [selectedMonth, selectedUser, selectedCategory, selectedType, minAmount, maxAmount])
 
   // Listen for expense added event from sidebar
   useEffect(() => {
@@ -171,7 +172,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
 
     window.addEventListener('expenseAdded', handleExpenseAdded)
     return () => window.removeEventListener('expenseAdded', handleExpenseAdded)
-  }, [selectedMonth, selectedUser, selectedCategory, selectedType, selectedRecurring, minAmount, maxAmount])
+  }, [selectedMonth, selectedUser, selectedCategory, selectedType, minAmount, maxAmount])
 
   // Persist analytics open state to localStorage
   useEffect(() => {
@@ -291,7 +292,6 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
     setSelectedUser(null)
     setSelectedCategory(null)
     setSelectedType('all')
-    setSelectedRecurring('all')
     setMinAmount(null)
     setMaxAmount(null)
   }
@@ -301,7 +301,6 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
     if (selectedUser) count++
     if (selectedCategory) count++
     if (selectedType !== 'all') count++
-    if (selectedRecurring !== 'all') count++
     if (minAmount !== null) count++
     if (maxAmount !== null) count++
     return count
@@ -318,7 +317,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
         </div>
 
         {/* Collapsible Spending Analytics card — header + 2-col chart cards inside */}
-        <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+        <div className="rounded-xl border border-border bg-card shadow-sm dark:border-border">
           <div className="flex items-center justify-between p-6 pb-4">
             <div className="flex items-center gap-2">
               <Skeleton className="h-5 w-5 rounded-sm" />
@@ -330,9 +329,9 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
             {Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-stone-200 bg-card dark:border-stone-800"
+                className="rounded-xl border border-border bg-card dark:border-border"
               >
-                <div className="flex items-start justify-between gap-4 border-b border-stone-200 px-5 py-4 dark:border-stone-800">
+                <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 dark:border-border">
                   <div className="space-y-1.5 min-w-0">
                     <Skeleton className="h-5 w-44" />
                     <Skeleton className="h-3 w-56" />
@@ -347,7 +346,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
         </div>
 
         {/* Recent Expenses card — header (title + export button) + filter row + table */}
-        <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+        <div className="rounded-xl border border-border bg-card shadow-sm dark:border-border">
           <div className="flex flex-row items-center justify-between p-6 pb-4">
             <div className="space-y-2">
               <Skeleton className="h-5 w-40" />
@@ -361,7 +360,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
               <Skeleton className="h-8 w-24 rounded-md" />
             </div>
             {/* Table header row */}
-            <div className="hidden md:grid grid-cols-[100px_1fr_70px_120px_110px_90px_90px_40px] items-center gap-3 border-b border-stone-200 pb-2 dark:border-stone-800">
+            <div className="hidden md:grid grid-cols-[100px_1fr_70px_120px_110px_90px_90px_40px] items-center gap-3 border-b border-border pb-2 dark:border-border">
               {Array.from({ length: 8 }).map((_, i) => (
                 <Skeleton key={i} className="h-3 w-full" />
               ))}
@@ -391,24 +390,57 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
     )
   }
 
+  const visibleTotal = [...optimisticExpenses, ...expenses].reduce((sum, expense) => sum + expense.amount, 0)
+  const importedVisible = [...optimisticExpenses, ...expenses].filter((expense) => expense.importId).length
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`${getMonthName(selectedMonth)} expenses`}
-        description="Every expense, every month."
+        title="Expenses"
+        description={`${getMonthName(selectedMonth)} ledger`}
+        actions={
+          <>
+            <Button variant="outline" asChild>
+              <Link href={`/import?month=${selectedMonth}`}>
+                <Upload className="h-4 w-4" />
+                Import
+              </Link>
+            </Button>
+            <Button onClick={() => setAddingExpense(true)}>
+              <Plus className="h-4 w-4" />
+              Add expense
+            </Button>
+          </>
+        }
       />
+
+      <div className="sticky top-[7.25rem] z-20 rounded-xl border border-border bg-card/95 px-4 py-3 backdrop-blur md:top-[4.25rem]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Month total</p>
+            <p className="text-xl font-semibold tabular-nums text-foreground">{formatCurrency(stats.totalSpent)}</p>
+          </div>
+          <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+            <span>Shared <span className="font-medium tabular-nums text-foreground">{formatCurrency(stats.sharedExpenses)}</span></span>
+            <span>Visible <span className="font-medium tabular-nums text-foreground">{formatCurrency(visibleTotal)}</span></span>
+            {importedVisible > 0 && (
+              <span className="tabular-nums">{importedVisible} imported</span>
+            )}
+          </div>
+        </div>
+      </div>
 
       {/* Collapsible Analytics Section */}
       <Collapsible open={analyticsOpen} onOpenChange={setAnalyticsOpen}>
-        <Card className="border-stone-200 bg-card dark:border-stone-800">
+        <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <BarChart3 className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                <CardTitle className="font-display text-lg font-semibold text-stone-900 dark:text-stone-100">Spending analytics</CardTitle>
+                <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-semibold">Spending analytics</CardTitle>
               </div>
               <CollapsibleTrigger asChild>
-                <Button variant="ghost" size="sm" className="hover:bg-stone-100 dark:hover:bg-stone-800">
+                <Button variant="ghost" size="sm" className="hover:bg-muted dark:hover:bg-muted">
                   {analyticsOpen ? (
                     <>
                       <ChevronUp className="h-4 w-4 mr-2" />
@@ -470,8 +502,6 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
         setSelectedCategory={setSelectedCategory}
         selectedType={selectedType}
         setSelectedType={setSelectedType}
-        selectedRecurring={selectedRecurring}
-        setSelectedRecurring={setSelectedRecurring}
         minAmount={minAmount}
         setMinAmount={setMinAmount}
         maxAmount={maxAmount}

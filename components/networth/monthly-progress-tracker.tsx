@@ -72,7 +72,7 @@ export function MonthlyProgressTracker({
       monthlyBudget: monthlyBudgets.wants,
       actualSpent: actualSpending?.wantsSpent ?? 0,
       color: "bg-amber-500",
-      textColor: "text-amber-600 dark:text-amber-400",
+      textColor: "text-primary",
     },
   ]
 
@@ -87,8 +87,8 @@ export function MonthlyProgressTracker({
         percentage,
         remaining,
         icon: AlertCircle,
-        statusColor: "text-red-600 dark:text-red-400",
-        progressColor: "bg-red-500",
+        statusColor: "text-terracotta",
+        progressColor: "bg-terracotta-muted0",
       }
     } else if (percentage >= 90) {
       return {
@@ -96,7 +96,7 @@ export function MonthlyProgressTracker({
         percentage,
         remaining,
         icon: AlertTriangle,
-        statusColor: "text-amber-600 dark:text-amber-400",
+        statusColor: "text-amber-700 dark:text-amber-400",
         progressColor: "bg-amber-500",
       }
     } else {
@@ -105,23 +105,23 @@ export function MonthlyProgressTracker({
         percentage,
         remaining,
         icon: CheckCircle2,
-        statusColor: "text-emerald-600 dark:text-emerald-400",
-        progressColor: "bg-emerald-500",
+        statusColor: "text-sage",
+        progressColor: "bg-sage",
       }
     }
   }
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardContent className="pt-6 flex flex-col h-full">
         {/* Header */}
         <div className="flex items-center gap-2 mb-4">
-          <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/40">
-            <Target className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+          <div className="p-2 rounded-lg bg-muted">
+            <Target className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">Your Progress</h2>
-            <p className="text-sm text-stone-600 dark:text-stone-400">{displayMonth} - Actual spending vs budget allocation</p>
+            <h2 className="text-lg font-semibold text-foreground">Your Progress</h2>
+            <p className="text-sm text-muted-foreground">{displayMonth} - Actual spending vs budget allocation</p>
           </div>
         </div>
 
@@ -134,15 +134,15 @@ export function MonthlyProgressTracker({
             return (
               <div
                 key={allocation.key}
-                className="p-4 rounded-lg bg-stone-50 dark:bg-stone-900/50 border border-stone-200 dark:border-stone-800"
+                className="p-4 rounded-lg bg-muted border border-border"
               >
                 {/* Header Row */}
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <div className={`w-3 h-3 rounded-full ${allocation.color}`} />
                     <div>
-                      <p className="font-medium text-stone-900 dark:text-stone-100">{allocation.label}</p>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">{allocation.percentage}%</p>
+                      <p className="font-medium text-foreground">{allocation.label}</p>
+                      <p className="text-xs text-muted-foreground">{allocation.percentage}%</p>
                     </div>
                   </div>
                   <p className={`text-lg font-semibold ${allocation.textColor}`}>
@@ -151,10 +151,10 @@ export function MonthlyProgressTracker({
                 </div>
 
                 {/* Spending Comparison (always show, even with $0) */}
-                <div className="mt-3 pt-3 border-t border-stone-100 dark:border-stone-800">
+                <div className="mt-3 pt-3 border-t border-border">
                     {/* Progress Bar - Enhanced height */}
                     <div className="mb-2">
-                      <div className="h-3 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+                      <div className="h-3 bg-muted dark:bg-muted rounded-full overflow-hidden">
                         <div
                           className={`h-full ${status.progressColor} transition-all duration-300`}
                           style={{ width: `${Math.min(status.percentage, 100)}%` }}
@@ -166,7 +166,7 @@ export function MonthlyProgressTracker({
                     <div className="flex items-center justify-between text-sm">
                       <div className="flex items-center gap-2">
                         <StatusIcon className={`h-4 w-4 ${status.statusColor}`} />
-                        <span className="text-stone-600 dark:text-stone-400">
+                        <span className="text-muted-foreground">
                           ${allocation.actualSpent.toLocaleString("en-US", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
@@ -202,9 +202,9 @@ export function MonthlyProgressTracker({
         </div>
 
         {/* Category Breakdown */}
-        <div className="mt-4 p-4 rounded-lg bg-stone-50 dark:bg-stone-900/50 border border-stone-200 dark:border-stone-800">
-          <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 mb-3">📊 Category Breakdown</h3>
-          <p className="text-xs text-stone-600 dark:text-stone-400 mb-3">
+        <div className="mt-4 p-4 rounded-lg bg-muted border border-border">
+          <h3 className="text-sm font-semibold text-foreground mb-3">📊 Category Breakdown</h3>
+          <p className="text-xs text-muted-foreground mb-3">
             Expense categories are automatically classified into Needs and Wants:
           </p>
 
@@ -230,13 +230,13 @@ export function MonthlyProgressTracker({
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="w-3 h-3 rounded-full bg-amber-500" />
-              <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">Wants (Discretionary)</span>
+              <span className="text-xs font-semibold text-primary">Wants (Discretionary)</span>
             </div>
             <div className="pl-5 flex flex-wrap gap-2">
               {EXPENSE_TO_BUDGET_MAPPING.wants.map((category) => (
                 <span
                   key={category}
-                  className="text-xs px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-950/30 text-amber-700 border border-amber-200 dark:border-amber-800"
+                  className="text-xs px-2 py-1 rounded-md bg-muted text-primary border border-border"
                 >
                   {category.charAt(0).toUpperCase() + category.slice(1).replace('-', ' ')}
                 </span>

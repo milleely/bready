@@ -90,22 +90,22 @@ export function SettlementHistory({ history, onUnmark }: SettlementHistoryProps)
 
   return (
     <Collapsible open={historyOpen} onOpenChange={setHistoryOpen}>
-      <Card className="border-stone-200 dark:border-stone-800 bg-gradient-to-br from-stone-50/50 to-stone-100/50 dark:from-stone-900 dark:to-stone-900 shadow-xl">
+      <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <History className="h-5 w-5 text-stone-600 dark:text-stone-400" />
-              <CardTitle className="text-stone-700 dark:text-stone-300">
+              <History className="h-5 w-5 text-muted-foreground" />
+              <CardTitle className="text-foreground">
                 Settlement History
                 {hasHistory && (
-                  <span className="ml-2 text-sm font-normal text-stone-500 dark:text-stone-400">
+                  <span className="ml-2 text-sm font-normal text-muted-foreground">
                     ({history.length} {history.length === 1 ? 'payment' : 'payments'})
                   </span>
                 )}
               </CardTitle>
             </div>
             <CollapsibleTrigger asChild>
-              <Button variant="ghost" size="sm" className="hover:bg-stone-100 dark:hover:bg-stone-800">
+              <Button variant="ghost" size="sm" className="hover:bg-muted dark:hover:bg-muted">
                 {historyOpen ? (
                   <>
                     <ChevronUp className="h-4 w-4 mr-2" />
@@ -124,20 +124,20 @@ export function SettlementHistory({ history, onUnmark }: SettlementHistoryProps)
         <CollapsibleContent>
           <CardContent>
             {hasHistory ? (
-              <div className="rounded-lg border border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-stone-950/50 backdrop-blur-sm">
+              <div className="rounded-lg border border-border bg-muted/40">
                 <Table>
                   <TableHeader>
-                    <TableRow className="hover:bg-transparent border-stone-200 dark:border-stone-800">
-                      <TableHead className="text-stone-700 dark:text-stone-300">Date Paid</TableHead>
-                      <TableHead className="text-stone-700 dark:text-stone-300">From → To</TableHead>
-                      <TableHead className="text-right text-stone-700 dark:text-stone-300">Amount</TableHead>
-                      <TableHead className="text-right text-stone-700 dark:text-stone-300">Actions</TableHead>
+                    <TableRow className="hover:bg-transparent border-border">
+                      <TableHead className="text-foreground">Date Paid</TableHead>
+                      <TableHead className="text-foreground">From → To</TableHead>
+                      <TableHead className="text-right text-foreground">Amount</TableHead>
+                      <TableHead className="text-right text-foreground">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {history.map((settlement) => (
-                      <TableRow key={settlement.id} className="hover:bg-stone-50/50 dark:hover:bg-stone-800/50 border-stone-200 dark:border-stone-800">
-                        <TableCell className="text-stone-600 dark:text-stone-400 font-medium">
+                      <TableRow key={settlement.id} className="hover:bg-muted/50 dark:hover:bg-muted/50 border-border">
+                        <TableCell className="text-muted-foreground font-medium">
                           {formatDate(settlement.date)}
                         </TableCell>
                         <TableCell>
@@ -149,11 +149,11 @@ export function SettlementHistory({ history, onUnmark }: SettlementHistoryProps)
                               >
                                 {settlement.from.name.charAt(0).toUpperCase()}
                               </div>
-                              <span className="text-stone-700 dark:text-stone-300 font-medium">
+                              <span className="text-foreground font-medium">
                                 {settlement.from.name}
                               </span>
                             </div>
-                            <ArrowRight className="h-4 w-4 text-stone-400 flex-shrink-0" />
+                            <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                             <div className="flex items-center gap-2">
                               <div
                                 className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-sm"
@@ -161,13 +161,13 @@ export function SettlementHistory({ history, onUnmark }: SettlementHistoryProps)
                               >
                                 {settlement.to.name.charAt(0).toUpperCase()}
                               </div>
-                              <span className="text-stone-700 dark:text-stone-300 font-medium">
+                              <span className="text-foreground font-medium">
                                 {settlement.to.name}
                               </span>
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="text-right text-stone-700 dark:text-stone-300 font-semibold">
+                        <TableCell className="text-right text-foreground font-semibold">
                           {formatCurrency(settlement.amount)}
                         </TableCell>
                         <TableCell className="text-right">
@@ -176,7 +176,7 @@ export function SettlementHistory({ history, onUnmark }: SettlementHistoryProps)
                             size="sm"
                             onClick={() => handleUnmark(settlement.id, settlement.from.name, settlement.to.name, settlement.amount)}
                             disabled={deletingId === settlement.id}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            className="text-terracotta hover:text-terracotta hover:bg-terracotta-muted"
                           >
                             {deletingId === settlement.id ? (
                               "Unmarking..."
@@ -194,10 +194,10 @@ export function SettlementHistory({ history, onUnmark }: SettlementHistoryProps)
                 </Table>
               </div>
             ) : (
-              <div className="text-center py-8 bg-white/40 dark:bg-stone-950/50 rounded-lg border border-stone-200 dark:border-stone-800">
-                <History className="h-12 w-12 text-stone-400 mx-auto mb-3" />
-                <p className="text-stone-600 dark:text-stone-400 font-medium mb-1">No settlement history</p>
-                <p className="text-sm text-stone-500 dark:text-stone-500">
+              <div className="text-center py-8 bg-muted/40 rounded-lg border border-border">
+                <History className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground font-medium mb-1">No settlement history</p>
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                   Completed settlements for this month will appear here
                 </p>
               </div>

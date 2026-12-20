@@ -23,7 +23,7 @@ interface NetWorthHeroProps {
 
 export function NetWorthHero({ summary, previousSummary, onEditExpenses }: NetWorthHeroProps) {
   const isPositiveSavings = summary.monthlySavingsRate >= 0
-  const savingsRateColor = isPositiveSavings ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+  const savingsRateColor = isPositiveSavings ? "text-sage" : "text-terracotta"
 
   // Trend calculations for Net Worth
   const hasPreviousData = previousSummary !== null && previousSummary !== undefined
@@ -34,14 +34,14 @@ export function NetWorthHero({ summary, previousSummary, onEditExpenses }: NetWo
   const isNetWorthUp = netWorthChange >= 0
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardContent className="pt-6">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 rounded-lg bg-amber-100">
-            <DollarSign className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+          <div className="p-3 rounded-lg bg-muted">
+            <DollarSign className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
+            <h2 className="text-2xl font-bold text-foreground">
               {summary.netWorth >= 0 ? "$" : "-$"}
               {Math.abs(summary.netWorth).toLocaleString("en-US", {
                 minimumFractionDigits: 2,
@@ -50,28 +50,28 @@ export function NetWorthHero({ summary, previousSummary, onEditExpenses }: NetWo
             </h2>
             {/* Total Net Worth label + trend indicator on same line */}
             <div className="flex items-center gap-3">
-              <p className="text-sm text-stone-600 dark:text-stone-400">Total Net Worth</p>
+              <p className="text-sm text-muted-foreground">Total Net Worth</p>
               <div className="flex items-center gap-2">
                 {hasPreviousData ? (
                   <>
                     {isNetWorthUp ? (
-                      <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      <TrendingUp className="h-4 w-4 text-sage" />
                     ) : (
-                      <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
+                      <TrendingDown className="h-4 w-4 text-terracotta" />
                     )}
-                    <span className={`text-sm font-medium ${isNetWorthUp ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+                    <span className={`text-sm font-medium ${isNetWorthUp ? "text-sage" : "text-terracotta"}`}>
                       {isNetWorthUp ? "+" : "-"}$
                       {Math.abs(netWorthChange).toLocaleString("en-US", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2,
                       })}
                     </span>
-                    <span className="text-xs text-stone-500 dark:text-stone-400">
+                    <span className="text-xs text-muted-foreground">
                       ({isNetWorthUp ? "+" : ""}{netWorthChangePercent}% vs last month)
                     </span>
                   </>
                 ) : (
-                  <span className="text-xs text-stone-500 dark:text-stone-400">No data from last month</span>
+                  <span className="text-xs text-muted-foreground">No data from last month</span>
                 )}
               </div>
             </div>
@@ -81,37 +81,37 @@ export function NetWorthHero({ summary, previousSummary, onEditExpenses }: NetWo
         {/* Financial Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Total Assets */}
-          <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 bg-emerald-50 dark:bg-emerald-950/30">
+          <div className="p-4 rounded-lg border border-border bg-sage-muted">
             <div className="flex items-center gap-2 mb-2">
-              <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              <span className="text-sm font-medium text-stone-700 dark:text-stone-300">Assets</span>
+              <TrendingUp className="h-4 w-4 text-sage" />
+              <span className="text-sm font-medium text-foreground">Assets</span>
             </div>
-            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <p className="text-2xl font-bold text-sage">
               ${summary.totalAssets.toLocaleString("en-US", { minimumFractionDigits: 2 })}
             </p>
           </div>
 
           {/* Total Liabilities */}
-          <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 bg-red-50 dark:bg-red-950/30">
+          <div className="p-4 rounded-lg border border-border bg-terracotta-muted">
             <div className="flex items-center gap-2 mb-2">
-              <TrendingDown className="h-4 w-4 text-red-600 dark:text-red-400" />
-              <span className="text-sm font-medium text-stone-700 dark:text-stone-300">Liabilities</span>
+              <TrendingDown className="h-4 w-4 text-terracotta" />
+              <span className="text-sm font-medium text-foreground">Liabilities</span>
             </div>
-            <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+            <p className="text-2xl font-bold text-terracotta">
               ${summary.totalLiabilities.toLocaleString("en-US", { minimumFractionDigits: 2 })}
             </p>
           </div>
 
           {/* Monthly Savings Rate */}
-          <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 bg-amber-50 dark:bg-amber-950/30">
+          <div className="p-4 rounded-lg border border-border bg-muted">
             <div className="flex items-center gap-2 mb-2">
-              <PiggyBank className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-              <span className="text-sm font-medium text-stone-700 dark:text-stone-300">Savings Rate</span>
+              <PiggyBank className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-foreground">Savings Rate</span>
             </div>
             <p className={`text-2xl font-bold ${savingsRateColor}`}>
               {summary.monthlySavingsRate.toFixed(1)}%
             </p>
-            <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {isPositiveSavings ? "Saving" : "Spending"} $
               {Math.abs(summary.monthlyIncome - summary.monthlyExpenses).toLocaleString("en-US", {
                 minimumFractionDigits: 2,
@@ -125,29 +125,29 @@ export function NetWorthHero({ summary, previousSummary, onEditExpenses }: NetWo
         <div className="mt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Monthly Income */}
-            <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 bg-emerald-50 dark:bg-emerald-950/30">
-              <p className="text-sm font-medium text-stone-700 dark:text-stone-300 mb-2">Monthly Income</p>
-              <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="p-4 rounded-lg border border-border bg-sage-muted">
+              <p className="text-sm font-medium text-foreground mb-2">Monthly Income</p>
+              <p className="text-2xl font-bold text-sage">
                 ${summary.monthlyIncome.toLocaleString("en-US", { minimumFractionDigits: 2 })}
               </p>
             </div>
             {/* Monthly Expenses */}
-            <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 bg-red-50 dark:bg-red-950/30">
+            <div className="p-4 rounded-lg border border-border bg-terracotta-muted">
               <div className="flex items-center gap-2 mb-2">
-                <p className="text-sm font-medium text-stone-700 dark:text-stone-300">Monthly Expenses</p>
+                <p className="text-sm font-medium text-foreground">Monthly Expenses</p>
                 {onEditExpenses && (
                   <Button
                     onClick={onEditExpenses}
                     size="sm"
                     variant="ghost"
-                    className="h-6 px-2 text-xs hover:bg-amber-100 dark:hover:bg-amber-950/40"
+                    className="h-6 px-2 text-xs hover:bg-muted"
                   >
                     <Pencil className="h-3 w-3 mr-1" />
                     Edit
                   </Button>
                 )}
               </div>
-              <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+              <p className="text-2xl font-bold text-terracotta">
                 ${summary.monthlyExpenses.toLocaleString("en-US", { minimumFractionDigits: 2 })}
               </p>
             </div>

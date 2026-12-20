@@ -54,7 +54,7 @@ export function ImportTokenSettings() {
   }
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardHeader>
         <CardTitle>Assistant import tokens</CardTitle>
         <CardDescription>
@@ -67,16 +67,16 @@ export function ImportTokenSettings() {
           <Button onClick={createToken}>Create token</Button>
         </div>
         {createdToken && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/30">
+          <div className="rounded-md border border-border bg-muted p-3 text-sm">
             Copy this token now: <code className="break-all">{createdToken}</code>
           </div>
         )}
         <div className="space-y-2">
           {tokens.map((token) => (
-            <div key={token.id} className="flex items-center justify-between rounded-md border border-stone-200 px-3 py-2 text-sm dark:border-stone-800">
+            <div key={token.id} className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm dark:border-border">
               <div>
                 <div className="font-medium">{token.name}</div>
-                <div className="text-stone-500">{token.tokenPrefix}… {token.revokedAt ? "revoked" : "active"}</div>
+                <div className="text-muted-foreground">{token.tokenPrefix}… {token.revokedAt ? "revoked" : "active"}</div>
               </div>
               {!token.revokedAt && (
                 <Button variant="outline" size="sm" onClick={() => revoke(token.id)}>Revoke</Button>

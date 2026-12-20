@@ -7,24 +7,22 @@ import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/ui/page-header"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ChartCard } from "@/components/ui/chart-card"
-import { TrendBadge } from "@/components/ui/trend-badge"
-import { AnimatedNumber } from "@/components/ui/animated-number"
+import { StatCard } from "@/components/ui/stat-card"
 import {
   AlertTriangle,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
-  Wallet,
   CircleDashed,
   Plus,
-  XCircle,
-  Sparkles,
+  Upload,
+  ListChecks,
+  Scale,
   type LucideIcon,
 } from "lucide-react"
 import { formatCurrency, categories, cn } from "@/lib/utils"
 import { monthDateBounds } from "@/lib/dates"
 import Link from "next/link"
-// 🚀 PERFORMANCE: Lazy load chart component to reduce initial bundle size
 const SpendingSparkline = lazy(() => import("@/components/spending-sparkline"))
 import { ExpenseForm } from "@/components/expense-form"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -55,9 +53,12 @@ interface Expense {
   id: string
   amount: number
   category: string
+  description?: string
   userId: string
   isShared: boolean
   date: string
+  importId?: string | null
+  user?: { name: string; color: string }
 }
 
 interface Settlement {
@@ -66,13 +67,11 @@ interface Settlement {
   amount: number
 }
 
-interface RecurringExpense {
+interface StatementImport {
   id: string
-  amount: number
-  category: string
-  description: string
-  frequency: string
-  nextDate: string
+  status: string
+  createdAt: string
+  fileName: string | null
 }
 
 interface User {
@@ -95,9 +94,10 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
   const [budgets, setBudgets] = useState<Budget[]>([])
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [settlements, setSettlements] = useState<Settlement[]>([])
-  const [recurringExpenses, setRecurringExpenses] = useState<RecurringExpense[]>([])
+  const [imports, setImports] = useState<StatementImport[]>([])
   const [previousMonthTotal, setPreviousMonthTotal] = useState<number>(0)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [expenseFormOpen, setExpenseFormOpen] = useState(false)
   const [users, setUsers] = useState<User[]>([])
 
@@ -106,64 +106,63 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
     return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
   }
 
-  // Get selected month from prop or default to current
   const selectedMonth = month || getCurrentMonth()
 
-  // Format month for display (e.g., "September 2024")
   const getMonthName = (monthStr: string) => {
-    const [year, month] = monthStr.split('-').map(Number)
-    const date = new Date(year, month - 1)
+    const [year, monthNum] = monthStr.split('-').map(Number)
+    const date = new Date(year, monthNum - 1)
     return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
   }
 
-  // Calculate previous month relative to selected month (not today)
   const getPreviousMonthOf = (monthStr: string) => {
-    const [year, month] = monthStr.split('-').map(Number)
-    const prevMonth = new Date(year, month - 2, 1) // month-1 for 0-indexed, then -1 for previous
+    const [year, monthNum] = monthStr.split('-').map(Number)
+    const prevMonth = new Date(year, monthNum - 2, 1)
     return `${prevMonth.getFullYear()}-${String(prevMonth.getMonth() + 1).padStart(2, '0')}`
   }
 
   const fetchData = async () => {
     try {
+      setError(null)
       const prevMonth = getPreviousMonthOf(selectedMonth)
-
       const { startDate, endDate } = monthDateBounds(selectedMonth)
       const { startDate: prevStartDate, endDate: prevEndDate } = monthDateBounds(prevMonth)
 
-      const [statsRes, budgetsRes, expensesRes, settlementsRes, prevStatsRes, recurringRes] = await Promise.all([
+      const [statsRes, budgetsRes, expensesRes, settlementsRes, prevStatsRes, importsRes] = await Promise.all([
         fetch(`/api/stats?startDate=${startDate}&endDate=${endDate}`),
         fetch(`/api/budgets?month=${selectedMonth}`),
         fetch(`/api/expenses?startDate=${startDate}&endDate=${endDate}`),
         fetch(`/api/settlements?startDate=${startDate}&endDate=${endDate}`),
         fetch(`/api/stats?startDate=${prevStartDate}&endDate=${prevEndDate}`),
-        fetch(`/api/recurring-expenses`),
+        fetch(`/api/imports`),
       ])
 
-      const [statsData, budgetsData, expensesData, settlementsData, prevStatsData, recurringData] = await Promise.all([
+      if (!statsRes.ok || !expensesRes.ok) {
+        throw new Error("Could not load this month's dashboard")
+      }
+
+      const [statsData, budgetsData, expensesData, settlementsData, prevStatsData, importsData] = await Promise.all([
         statsRes.json(),
         budgetsRes.json(),
         expensesRes.json(),
         settlementsRes.json(),
         prevStatsRes.json(),
-        recurringRes.json(),
+        importsRes.ok ? importsRes.json() : Promise.resolve([]),
       ])
 
       setStats(statsData)
       setBudgets(Array.isArray(budgetsData) ? budgetsData : [])
       setExpenses(Array.isArray(expensesData) ? expensesData : [])
       setSettlements(Array.isArray(settlementsData) ? settlementsData : [])
-      setRecurringExpenses(Array.isArray(recurringData) ? recurringData : [])
+      setImports(Array.isArray(importsData) ? importsData : [])
       setPreviousMonthTotal(prevStatsData.totalSpent || 0)
-    } catch (error) {
-      console.error('Failed to fetch dashboard data:', error)
+    } catch (err) {
+      console.error('Failed to fetch dashboard data:', err)
+      setError(err instanceof Error ? err.message : "Could not load dashboard")
     } finally {
       setLoading(false)
     }
   }
 
-  // Persist a new expense, then close the dialog and refresh the dashboard.
-  // ExpenseForm builds the payload and delegates the actual POST to this handler.
-  // Throwing on failure lets ExpenseForm surface the API error to the user.
   const handleAddExpense = async (expense: {
     amount: number
     category: string
@@ -186,10 +185,10 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
   }
 
   useEffect(() => {
+    setLoading(true)
     fetchData()
   }, [selectedMonth])
 
-  // 🚀 PERFORMANCE: Debounced event handler to prevent multiple rapid fetches
   const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const debouncedFetchData = useCallback(() => {
     if (debounceTimeoutRef.current) {
@@ -197,10 +196,9 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
     }
     debounceTimeoutRef.current = setTimeout(() => {
       fetchData()
-    }, 150) // 150ms debounce - fast enough to feel instant, prevents duplicate calls
+    }, 150)
   }, [selectedMonth])
 
-  // Listen for expense changes from other pages
   useEffect(() => {
     const handleExpenseChange = () => {
       debouncedFetchData()
@@ -214,14 +212,12 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
       window.removeEventListener('expenseAdded', handleExpenseChange)
       window.removeEventListener('expenseEdited', handleExpenseChange)
       window.removeEventListener('expenseDeleted', handleExpenseChange)
-      // Clear timeout on cleanup
       if (debounceTimeoutRef.current) {
         clearTimeout(debounceTimeoutRef.current)
       }
     }
   }, [debouncedFetchData])
 
-  // Fetch users for expense form
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -237,7 +233,6 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
     fetchUsers()
   }, [])
 
-  // 🚀 PERFORMANCE: Memoized budget health calculation to prevent redundant loops
   const budgetHealth = useMemo(() => {
     if (!stats.spendingByCategory) return { onTrack: 0, warning: 0, over: 0 }
     if (budgets.length === 0) return { onTrack: 0, warning: 0, over: 0 }
@@ -262,421 +257,366 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
     return { onTrack, warning, over }
   }, [budgets, expenses, stats.spendingByCategory])
 
-  // 🚀 PERFORMANCE: Memoized top categories to prevent redundant sorting
   const topCategories = useMemo(() =>
-    (stats.spendingByCategory || [])
+    [...(stats.spendingByCategory || [])]
       .sort((a, b) => b.amount - a.amount)
-      .slice(0, 3),
+      .slice(0, 5),
     [stats.spendingByCategory]
   )
 
-  const totalBudgets = budgets.length
+  const totalBudget = budgets.reduce((sum, budget) => sum + budget.amount, 0)
+  const budgetRemaining = totalBudget - stats.totalSpent
+  const personalExpenses = stats.totalSpent - stats.sharedExpenses
+  const uncategorizedCount = expenses.filter((expense) => expense.category === "other").length
+  const importedCount = expenses.filter((expense) => Boolean(expense.importId)).length
+  const monthImports = imports.filter((item) => item.createdAt?.startsWith(selectedMonth) || item.status === "review")
+  const pendingReviewImports = imports.filter((item) => item.status === "review")
+  const settlementTotal = settlements.reduce((sum, item) => sum + item.amount, 0)
 
-  // Calculate overall budget health indicator — lucide icon + tone, no emoji
-  type HealthStatus = "none" | "healthy" | "warning" | "over"
-  const getOverallBudgetHealth = (): {
-    status: HealthStatus
-    label: string
-    Icon: LucideIcon
-  } => {
-    if (budgets.length === 0)
-      return { status: "none", label: "No budgets set", Icon: CircleDashed }
-    if (budgetHealth.over > 0)
-      return { status: "over", label: "Over budget", Icon: AlertTriangle }
-    if (budgetHealth.warning > 0)
-      return { status: "warning", label: "Watching", Icon: AlertCircle }
-    return { status: "healthy", label: "On track", Icon: CheckCircle2 }
-  }
-
-  const overallHealth = getOverallBudgetHealth()
-
-  // Calculate trend
   const spendingChange = stats.totalSpent - previousMonthTotal
   const spendingChangePercent = previousMonthTotal > 0
     ? ((spendingChange / previousMonthTotal) * 100).toFixed(1)
     : 0
-
   const isSpendingUp = spendingChange > 0
   const hasPreviousMonthData = previousMonthTotal > 0
 
-  // Calculate personal expenses
-  const personalExpenses = stats.totalSpent - stats.sharedExpenses
-
-  if (loading) {
-    return (
-      <div className="space-y-6" role="status" aria-busy="true">
-        <span className="sr-only">Loading dashboard</span>
-
-        {/* PageHeader skeleton */}
-        <div className="space-y-2">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-4 w-72" />
-        </div>
-
-        {/* Hero — caption + headline numeral + trend pill + breakdown line */}
-        <section className="relative overflow-hidden rounded-3xl surface-card-hero elevation-prominent text-white px-6 py-8 md:px-10 md:py-12">
-          <Skeleton className="h-3 w-32 bg-white/15" />
-          <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
-            <Skeleton className="h-14 md:h-20 w-56 md:w-80 bg-white/15" />
-            <Skeleton className="h-7 w-48 rounded-md bg-white/15" />
-          </div>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Skeleton className="h-4 w-32 bg-white/15" />
-            <Skeleton className="h-4 w-32 bg-white/15" />
-          </div>
-        </section>
-
-        {/* Row 2 — Daily spending ChartCard + Budget health card */}
-        <div className="grid gap-4 md:grid-cols-2">
-          {/* Daily spending */}
-          <div className="flex flex-col rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
-            <div className="flex items-start justify-between gap-4 border-b border-stone-200 px-5 py-4 dark:border-stone-800">
-              <div className="space-y-1.5 min-w-0">
-                <Skeleton className="h-5 w-32" />
-                <Skeleton className="h-3 w-20" />
-              </div>
-            </div>
-            <div className="p-5">
-              <Skeleton className="h-44 w-full rounded-md" />
-            </div>
-            <div className="border-t border-stone-200 px-5 py-3 dark:border-stone-800">
-              <Skeleton className="h-3 w-32" />
-            </div>
-          </div>
-
-          {/* Budget health */}
-          <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
-            <div className="flex flex-row items-center justify-between gap-2 p-6 pb-4">
-              <Skeleton className="h-5 w-28" />
-              <Skeleton className="h-6 w-24 rounded-md" />
-            </div>
-            <div className="px-6 pb-6 space-y-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Skeleton className="h-4 w-4 rounded-sm" />
-                    <Skeleton className="h-4 w-20" />
-                  </div>
-                  <Skeleton className="h-3 w-16" />
-                </div>
-              ))}
-              <Skeleton className="h-4 w-32 mt-2" />
-            </div>
-          </div>
-        </div>
-
-        {/* Top categories — title + action link, then 3 rows with icon chip + label + amount + progress bar */}
-        <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
-          <div className="flex flex-row items-center justify-between p-6 pb-4">
-            <Skeleton className="h-5 w-44" />
-            <Skeleton className="h-4 w-20" />
-          </div>
-          <div className="px-6 pb-6 space-y-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="space-y-2">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Skeleton className="h-6 w-6 rounded-full" />
-                    <Skeleton className="h-4 w-32" />
-                  </div>
-                  <div className="space-y-1 text-right">
-                    <Skeleton className="h-4 w-20 ml-auto" />
-                    <Skeleton className="h-3 w-16 ml-auto" />
-                  </div>
-                </div>
-                <Skeleton className="h-1.5 w-full rounded-full" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // Empty state
-  if (stats.totalSpent === 0 && expenses.length === 0) {
-    return (
-      <div className="space-y-6">
-        <PageHeader
-          title="Dashboard"
-          description={`Your snapshot for ${getMonthName(selectedMonth)}.`}
-        />
-
-        <EmptyState
-          icon={Sparkles}
-          title="Welcome to Bready"
-          description="Add your first expense to see your month take shape."
-          action={
-            <Button
-              size="lg"
-              onClick={() => setExpenseFormOpen(true)}
-              className="bg-amber-500 hover:bg-amber-600 text-white shadow-sm"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              Add your first expense
-            </Button>
-          }
-          className="rounded-xl border border-stone-200 bg-card dark:border-stone-800"
-        />
-
-        {/* Expense Form Dialog */}
-        {expenseFormOpen && (
-          <ExpenseForm
-            users={users}
-            onSubmit={handleAddExpense}
-            open={expenseFormOpen}
-            onOpenChange={setExpenseFormOpen}
-          />
-        )}
-      </div>
-    )
-  }
-
-  // Approximate avg/day for the sparkline footer
   const daysInMonth = (() => {
     const [year, monthNum] = selectedMonth.split("-").map(Number)
     return new Date(year, monthNum, 0).getDate()
   })()
   const avgPerDay = stats.totalSpent > 0 ? stats.totalSpent / daysInMonth : 0
 
-  const HealthIcon = overallHealth.Icon
+  const checklist = [
+    {
+      id: "import",
+      title: "Import statements or screenshots",
+      detail: pendingReviewImports.length > 0
+        ? `${pendingReviewImports.length} import${pendingReviewImports.length === 1 ? "" : "s"} waiting for review`
+        : importedCount > 0
+          ? `${importedCount} imported expense${importedCount === 1 ? "" : "s"} this month`
+          : monthImports.length > 0
+            ? `${monthImports.length} import${monthImports.length === 1 ? "" : "s"} started`
+            : "No statements imported for this month yet",
+      done: importedCount > 0 && pendingReviewImports.length === 0,
+      href: `/import?month=${selectedMonth}`,
+      action: pendingReviewImports.length > 0 ? "Review import" : "Import",
+      Icon: Upload,
+    },
+    {
+      id: "review",
+      title: "Review uncategorized or duplicate rows",
+      detail: pendingReviewImports.length > 0
+        ? "Open the import review to confirm duplicates and categories"
+        : uncategorizedCount > 0
+          ? `${uncategorizedCount} expense${uncategorizedCount === 1 ? "" : "s"} still marked Other`
+          : expenses.length > 0
+            ? "No uncategorized expenses this month"
+            : "Add or import expenses to review",
+      done: expenses.length > 0 && uncategorizedCount === 0 && pendingReviewImports.length === 0,
+      href: pendingReviewImports.length > 0 ? `/import?id=${pendingReviewImports[0].id}` : `/expenses?month=${selectedMonth}`,
+      action: "Review",
+      Icon: ListChecks,
+    },
+    {
+      id: "close",
+      title: "Check budgets and settlements",
+      detail: budgets.length === 0
+        ? "No budgets set for this month"
+        : settlements.length > 0
+          ? `${settlements.length} settlement${settlements.length === 1 ? "" : "s"} still open · ${formatCurrency(settlementTotal)}`
+          : budgetHealth.over > 0
+            ? `${budgetHealth.over} budget${budgetHealth.over === 1 ? "" : "s"} over limit`
+            : "Budgets are set and shared balances are clear",
+      done: budgets.length > 0 && settlements.length === 0 && budgetHealth.over === 0,
+      href: settlements.length > 0 ? `/settlements?month=${selectedMonth}` : `/budgets?month=${selectedMonth}`,
+      action: settlements.length > 0 ? "Settle" : "Budgets",
+      Icon: Scale,
+    },
+  ]
+
+  const completedSteps = checklist.filter((step) => step.done).length
+
+  if (loading) {
+    return (
+      <div className="space-y-6" role="status" aria-busy="true">
+        <span className="sr-only">Loading dashboard</span>
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-4 w-72" />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 rounded-xl" />
+          ))}
+        </div>
+        <Skeleton className="h-48 rounded-xl" />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Dashboard" description={`Your snapshot for ${getMonthName(selectedMonth)}.`} />
+        <EmptyState
+          icon={AlertTriangle}
+          title="Dashboard unavailable"
+          description={error}
+          action={<Button onClick={() => { setLoading(true); fetchData() }}>Try again</Button>}
+          className="rounded-xl border border-border bg-card"
+        />
+      </div>
+    )
+  }
+
+  const recentExpenses = expenses.slice(0, 6)
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        description={`Your snapshot for ${getMonthName(selectedMonth)}.`}
+        description={`${getMonthName(selectedMonth)} overview for the household.`}
       />
 
-      {/* Hero — headline numeral + trend + secondary breakdown */}
-      <section
-        className="relative overflow-hidden rounded-3xl surface-card-hero elevation-prominent text-white px-6 py-8 md:px-10 md:py-12"
-        aria-label="Spending overview"
-      >
-        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-50/80">
-          {getMonthName(selectedMonth)}
-        </div>
-        <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
-          <AnimatedNumber
-            value={stats.totalSpent}
-            format={formatCurrency}
-            duration={0.7}
-            className="font-display text-5xl md:text-7xl font-semibold tabular-nums leading-none"
-          />
-          {hasPreviousMonthData ? (
-            <TrendBadge
-              direction={spendingChange === 0 ? "flat" : isSpendingUp ? "up" : "down"}
-              delta={`${isSpendingUp ? "+" : ""}${formatCurrency(Math.abs(spendingChange))}`}
-              period={`${spendingChangePercent}% vs last month`}
-              invertSemantics
-              className="!bg-white/10 !text-amber-50 ring-1 ring-inset ring-white/20 backdrop-blur-sm"
-            />
-          ) : (
-            <span className="text-sm text-amber-50/70">No data from last month</span>
-          )}
-        </div>
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-amber-50/85">
-          <span>
-            <span className="font-semibold text-amber-50">Shared</span>{" "}
-            <span className="tabular-nums">{formatCurrency(stats.sharedExpenses)}</span>
-          </span>
-          <span className="hidden sm:inline text-amber-50/40">·</span>
-          <span>
-            <span className="font-semibold text-amber-50">Personal</span>{" "}
-            <span className="tabular-nums">{formatCurrency(personalExpenses)}</span>
-          </span>
-        </div>
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Monthly totals">
+        <StatCard
+          label="Total spent"
+          value={formatCurrency(stats.totalSpent)}
+          hint={hasPreviousMonthData ? undefined : "No prior month to compare"}
+          trend={hasPreviousMonthData ? {
+            direction: spendingChange === 0 ? "flat" : isSpendingUp ? "up" : "down",
+            delta: `${isSpendingUp ? "+" : ""}${formatCurrency(Math.abs(spendingChange))}`,
+            period: `${spendingChangePercent}% vs last month`,
+            invertSemantics: true,
+          } : undefined}
+        />
+        <StatCard
+          label="Budget remaining"
+          value={totalBudget > 0 ? formatCurrency(budgetRemaining) : "—"}
+          hint={totalBudget > 0 ? `${formatCurrency(totalBudget)} budgeted` : "Set budgets to track pacing"}
+          tone={totalBudget > 0 && budgetRemaining < 0 ? "warning" : "neutral"}
+        />
+        <StatCard
+          label="Shared"
+          value={formatCurrency(stats.sharedExpenses)}
+          hint={`${formatCurrency(personalExpenses)} personal`}
+        />
+        <StatCard
+          label="Open settlements"
+          value={settlements.length === 0 ? "Clear" : formatCurrency(settlementTotal)}
+          hint={settlements.length === 0 ? "No balances to settle" : `${settlements.length} pending`}
+          tone={settlements.length > 0 ? "warning" : "success"}
+        />
       </section>
 
-      {/* Row 2 — Daily spending + Budget health */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <ChartCard
-          title="Daily spending"
-          description="This month"
-          footer={`Avg ${formatCurrency(avgPerDay)} per day`}
-        >
-          <div className="h-44 w-full">
-            <Suspense fallback={<Skeleton className="h-44 w-full rounded-lg" />}>
-              <SpendingSparkline expenses={expenses} month={selectedMonth} />
-            </Suspense>
-          </div>
-        </ChartCard>
-
-        <Card className="rounded-xl border border-stone-200 bg-card dark:border-stone-800">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle className="font-display text-lg font-semibold text-stone-900 dark:text-stone-100">
-              Budget health
-            </CardTitle>
-            {totalBudgets > 0 && (
-              <Badge
-                variant="outline"
-                className="inline-flex items-center gap-1 border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-300"
-              >
-                <HealthIcon
-                  className={cn("h-3.5 w-3.5", {
-                    "text-emerald-600 dark:text-emerald-400": overallHealth.status === "healthy",
-                    "text-amber-600 dark:text-amber-400": overallHealth.status === "warning",
-                    "text-rose-600 dark:text-rose-400": overallHealth.status === "over",
-                    "text-stone-500 dark:text-stone-400": overallHealth.status === "none",
-                  })}
-                />
-                {overallHealth.label}
-              </Badge>
-            )}
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            {totalBudgets === 0 ? (
-              <div className="flex flex-col items-start gap-3 py-2">
-                <p className="text-sm text-stone-600 dark:text-stone-400">
-                  No budgets yet — set one to see how spending is breathing.
-                </p>
-                <Link href="/budgets">
-                  <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white">
-                    Set your first budget
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <>
-                <ul className="space-y-2.5">
-                  <BudgetHealthRow
-                    Icon={CheckCircle2}
-                    label="On track"
-                    count={budgetHealth.onTrack}
-                    total={totalBudgets}
-                    tone="success"
-                  />
-                  <BudgetHealthRow
-                    Icon={AlertCircle}
-                    label="Watching"
-                    count={budgetHealth.warning}
-                    total={totalBudgets}
-                    tone="warning"
-                  />
-                  <BudgetHealthRow
-                    Icon={XCircle}
-                    label="Over budget"
-                    count={budgetHealth.over}
-                    total={totalBudgets}
-                    tone="danger"
-                  />
-                </ul>
-                <Link
-                  href="/budgets"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300"
-                >
-                  View all budgets
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Settlements — kept as a focused secondary card */}
-      {settlements.length > 0 && (
-        <Card className="rounded-xl border border-stone-200 bg-card dark:border-stone-800">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 font-display text-lg font-semibold text-stone-900 dark:text-stone-100">
-              <Wallet className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-              Settlements
-            </CardTitle>
-            <Badge
-              variant="outline"
-              className="border-amber-200 text-amber-800 dark:border-amber-900 dark:text-amber-300"
-            >
-              {settlements.length} pending
-            </Badge>
-          </CardHeader>
-          <CardContent className="flex items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="font-display text-2xl font-semibold tabular-nums text-stone-900 dark:text-stone-100">
-                {formatCurrency(settlements.reduce((sum, s) => sum + s.amount, 0))}
-              </div>
-              <p className="text-sm text-stone-600 dark:text-stone-400">
-                {settlements.length === 1 ? "settlement" : "settlements"} need attention
-              </p>
-            </div>
-            <Link href="/settlements">
-              <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-white">
-                Settle now
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Top 3 Categories — neutralized styling */}
-      <Card className="rounded-xl border border-stone-200 bg-card dark:border-stone-800">
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle className="font-display text-lg font-semibold text-stone-900 dark:text-stone-100">
-            Top spending categories
-          </CardTitle>
-          <Link
-            href="/expenses"
-            className="inline-flex items-center gap-1 text-sm font-medium text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300"
-          >
-            View all
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </CardHeader>
-        <CardContent>
-          {topCategories.length === 0 ? (
-            <p className="text-sm text-stone-500 dark:text-stone-400 text-center py-6">
-              No expenses yet — start tracking to see your top categories.
+      <Card className="border-border">
+        <CardHeader className="flex flex-row items-center justify-between gap-3 pb-3">
+          <div>
+            <CardTitle className="text-sm font-semibold">Monthly close</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {completedSteps} of {checklist.length} steps complete for {getMonthName(selectedMonth)}.
             </p>
-          ) : (
-            <div className="space-y-4">
-              {topCategories.map((cat) => {
-                const categoryInfo = categories.find((c) => c.value === cat.category)
-                const percentage = ((cat.amount / stats.totalSpent) * 100).toFixed(1)
-
-                return (
-                  <div key={cat.category} className="space-y-2">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-sm"
-                          aria-hidden="true"
-                          style={{
-                            backgroundColor: `${categoryInfo?.color || "#78716c"}1a`,
-                          }}
-                        >
-                          {categoryInfo?.icon || "📦"}
-                        </span>
-                        <span className="font-medium text-stone-800 dark:text-stone-200 truncate">
-                          {categoryInfo?.label || cat.category}
-                        </span>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-semibold tabular-nums text-stone-900 dark:text-stone-100">
-                          {formatCurrency(cat.amount)}
-                        </div>
-                        <div className="text-xs tabular-nums text-stone-500 dark:text-stone-400">
-                          {percentage}% of total
-                        </div>
-                      </div>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
-                      <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{
-                          width: `${percentage}%`,
-                          backgroundColor: categoryInfo?.color || "#78716c",
-                        }}
-                      />
-                    </div>
+          </div>
+          <Badge variant="outline" className="tabular-nums">
+            {completedSteps}/{checklist.length}
+          </Badge>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {checklist.map((step) => {
+            const Icon = step.Icon
+            return (
+              <div
+                key={step.id}
+                className="flex flex-col gap-3 rounded-lg border border-border bg-muted/40 px-3 py-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex items-start gap-3">
+                  <div className={cn(
+                    "mt-0.5 flex h-8 w-8 items-center justify-center rounded-full",
+                    step.done ? "bg-sage-muted text-sage" : "bg-background text-muted-foreground"
+                  )}>
+                    {step.done ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
                   </div>
-                )
-              })}
-            </div>
-          )}
+                  <div>
+                    <p className="text-sm font-medium text-foreground">{step.title}</p>
+                    <p className="text-sm text-muted-foreground">{step.detail}</p>
+                  </div>
+                </div>
+                <Button variant={step.done ? "ghost" : "outline"} size="sm" asChild>
+                  <Link href={step.href}>
+                    {step.done ? "View" : step.action}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </Button>
+              </div>
+            )
+          })}
         </CardContent>
       </Card>
 
-      {/* Expense Form Dialog */}
+      {stats.totalSpent === 0 && expenses.length === 0 ? (
+        <EmptyState
+          icon={Plus}
+          title="No spending this month"
+          description="Add an expense or import a statement to start the monthly close."
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={() => setExpenseFormOpen(true)}>
+                <Plus className="h-4 w-4" />
+                Add expense
+              </Button>
+              <Button variant="outline" asChild>
+                <Link href={`/import?month=${selectedMonth}`}>Import statement</Link>
+              </Button>
+            </div>
+          }
+          className="rounded-xl border border-border bg-card"
+        />
+      ) : (
+        <>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <ChartCard
+              title="Daily spending"
+              description="This month"
+              footer={`Avg ${formatCurrency(avgPerDay)} per day`}
+            >
+              <div className="h-44 w-full">
+                <Suspense fallback={<Skeleton className="h-44 w-full rounded-lg" />}>
+                  <SpendingSparkline expenses={expenses} month={selectedMonth} />
+                </Suspense>
+              </div>
+            </ChartCard>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+                <CardTitle className="text-sm font-semibold">Budget health</CardTitle>
+                {budgets.length > 0 && (
+                  <Badge variant="outline" className="gap-1">
+                    {budgetHealth.over > 0 ? (
+                      <AlertTriangle className="h-3.5 w-3.5 text-terracotta" />
+                    ) : budgetHealth.warning > 0 ? (
+                      <AlertCircle className="h-3.5 w-3.5 text-amber-600" />
+                    ) : (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-sage" />
+                    )}
+                    {budgetHealth.over > 0 ? "Over budget" : budgetHealth.warning > 0 ? "Watching" : "On track"}
+                  </Badge>
+                )}
+              </CardHeader>
+              <CardContent>
+                {budgets.length === 0 ? (
+                  <div className="flex flex-col items-start gap-3 py-2">
+                    <p className="text-sm text-muted-foreground">
+                      No budgets yet. Set a category limit to track pacing.
+                    </p>
+                    <Button size="sm" asChild>
+                      <Link href={`/budgets?month=${selectedMonth}`}>Set a budget</Link>
+                    </Button>
+                  </div>
+                ) : (
+                  <ul className="space-y-2.5">
+                    <BudgetHealthRow Icon={CheckCircle2} label="On track" count={budgetHealth.onTrack} total={budgets.length} tone="success" />
+                    <BudgetHealthRow Icon={AlertCircle} label="Watching" count={budgetHealth.warning} total={budgets.length} tone="warning" />
+                    <BudgetHealthRow Icon={CircleDashed} label="Over budget" count={budgetHealth.over} total={budgets.length} tone="danger" />
+                    <li>
+                      <Link href={`/budgets?month=${selectedMonth}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                        View budgets
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </li>
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+                <CardTitle className="text-sm font-semibold">Top categories</CardTitle>
+                <Link href={`/expenses?month=${selectedMonth}`} className="text-sm font-medium text-primary hover:underline">
+                  View all
+                </Link>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {topCategories.map((cat) => {
+                  const categoryInfo = categories.find((c) => c.value === cat.category)
+                  const percentage = stats.totalSpent > 0 ? ((cat.amount / stats.totalSpent) * 100).toFixed(1) : "0.0"
+                  return (
+                    <div key={cat.category} className="space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-sm"
+                            aria-hidden="true"
+                            style={{ backgroundColor: `${categoryInfo?.color || "#78716c"}1a` }}
+                          >
+                            {categoryInfo?.icon || "📦"}
+                          </span>
+                          <span className="truncate font-medium text-foreground">
+                            {categoryInfo?.label || cat.category}
+                          </span>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-semibold tabular-nums text-foreground">{formatCurrency(cat.amount)}</div>
+                          <div className="text-xs tabular-nums text-muted-foreground">{percentage}%</div>
+                        </div>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${percentage}%`, backgroundColor: categoryInfo?.color || "#78716c" }}
+                        />
+                      </div>
+                    </div>
+                  )
+                })}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+                <CardTitle className="text-sm font-semibold">Recent transactions</CardTitle>
+                <Link href={`/expenses?month=${selectedMonth}`} className="text-sm font-medium text-primary hover:underline">
+                  Ledger
+                </Link>
+              </CardHeader>
+              <CardContent>
+                {recentExpenses.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-muted-foreground">No transactions this month.</p>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {recentExpenses.map((expense) => {
+                      const categoryInfo = categories.find((c) => c.value === expense.category)
+                      return (
+                        <li key={expense.id} className="flex items-center justify-between gap-3 py-2.5">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-foreground">
+                              {expense.description || categoryInfo?.label || expense.category}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {categoryInfo?.label || expense.category}
+                              {expense.importId ? " · Imported" : ""}
+                              {expense.isShared ? " · Shared" : " · Personal"}
+                            </p>
+                          </div>
+                          <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                            {formatCurrency(expense.amount)}
+                          </span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </>
+      )}
+
       {expenseFormOpen && (
         <ExpenseForm
           users={users}
@@ -689,7 +629,6 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
   )
 }
 
-// Small helper for budget-health rows — keeps the dashboard JSX readable
 function BudgetHealthRow({
   Icon,
   label,
@@ -704,19 +643,19 @@ function BudgetHealthRow({
   tone: "success" | "warning" | "danger"
 }) {
   const iconColor = {
-    success: "text-emerald-600 dark:text-emerald-400",
-    warning: "text-amber-600 dark:text-amber-400",
-    danger: "text-rose-600 dark:text-rose-400",
+    success: "text-sage",
+    warning: "text-primary",
+    danger: "text-terracotta",
   }[tone]
   return (
     <li className="flex items-center justify-between text-sm">
-      <span className="flex items-center gap-2 text-stone-700 dark:text-stone-300">
+      <span className="flex items-center gap-2 text-muted-foreground">
         <Icon className={cn("h-4 w-4", iconColor)} aria-hidden="true" />
         {label}
       </span>
-      <span className="tabular-nums text-stone-600 dark:text-stone-400">
-        <span className="font-semibold text-stone-900 dark:text-stone-100">{count}</span>
-        <span className="text-stone-500 dark:text-stone-500"> of {total}</span>
+      <span className="tabular-nums text-muted-foreground">
+        <span className="font-semibold text-foreground">{count}</span>
+        <span> of {total}</span>
       </span>
     </li>
   )

@@ -71,8 +71,8 @@ export function PinSetupDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-2 mb-2">
-            <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/40">
-              <Lock className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            <div className="p-2 rounded-lg bg-muted">
+              <Lock className="h-5 w-5 text-primary" />
             </div>
             <DialogTitle>Set Up PIN</DialogTitle>
           </div>
@@ -106,7 +106,7 @@ export function PinSetupDialog({
               <button
                 type="button"
                 onClick={() => setShowPin(!showPin)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:text-stone-300"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
                 {showPin ? (
                   <EyeOff className="h-4 w-4" />
@@ -115,7 +115,7 @@ export function PinSetupDialog({
                 )}
               </button>
             </div>
-            <p className="text-xs text-stone-500 dark:text-stone-400">{pin.length}/6 digits</p>
+            <p className="text-xs text-muted-foreground">{pin.length}/6 digits</p>
           </div>
 
           {/* Confirm PIN */}
@@ -137,10 +137,10 @@ export function PinSetupDialog({
               maxLength={6}
             />
             {confirmPin && pin !== confirmPin && (
-              <p className="text-xs text-red-600 dark:text-red-400">PINs do not match</p>
+              <p className="text-xs text-terracotta">PINs do not match</p>
             )}
             {confirmPin && pin === confirmPin && (
-              <p className="text-xs text-emerald-600 dark:text-emerald-400">PINs match ✓</p>
+              <p className="text-xs text-sage">PINs match ✓</p>
             )}
           </div>
 
@@ -162,15 +162,15 @@ export function PinSetupDialog({
             <Button
               type="submit"
               disabled={pin.length < 4 || pin !== confirmPin || isSaving}
-              className="flex-1 bg-amber-500 hover:bg-amber-600 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950"
+              className="flex-1 "
             >
               {isSaving ? "Creating..." : "Create PIN"}
             </Button>
           </div>
 
           {/* Security Note */}
-          <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 dark:border-amber-800">
-            <p className="text-xs text-amber-800">
+          <div className="p-3 rounded-lg bg-muted border border-border dark:border-border">
+            <p className="text-xs text-muted-foreground">
               🔒 <strong>Security Note:</strong> Choose a PIN you can remember but others can't
               guess. Avoid birthdays or simple patterns.
             </p>

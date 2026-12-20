@@ -10,11 +10,11 @@ export interface DataPillProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const toneStyles: Record<NonNullable<DataPillProps["tone"]>, string> = {
-  neutral: "bg-stone-50 text-stone-700 ring-stone-200 dark:bg-stone-900/60 dark:text-stone-200 dark:ring-stone-700",
+  neutral: "bg-muted text-foreground ring-border dark:bg-card/60 dark:text-foreground",
   amber:
-    "bg-amber-50 dark:bg-amber-950/30 text-amber-900 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900",
+    "bg-muted text-foreground ring-border dark:bg-muted dark:text-foreground dark:ring-border",
   muted:
-    "bg-transparent text-stone-600 ring-transparent dark:text-stone-300",
+    "bg-transparent text-muted-foreground ring-transparent dark:text-foreground",
 }
 
 export function DataPill({

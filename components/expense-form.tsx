@@ -204,22 +204,22 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger || (
-          <Button className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-semibold shadow-lg">
-            <Plus className="mr-2 h-4 w-4" /> Add Expense
+          <Button>
+            <Plus className="mr-2 h-4 w-4" /> Add expense
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl text-stone-900 dark:text-stone-100">
+          <DialogTitle className="flex items-center gap-2 text-xl text-foreground">
             {expense ? (
-              <>Edit Expense</>
+              <>Edit expense</>
             ) : (
               <>
-                <Plus className="h-5 w-5 text-amber-600" />
-                Add New Expense
+                <Plus className="h-5 w-5 text-primary" />
+                Add expense
                 {addedCount > 0 && (
-                  <span className="ml-auto text-sm font-normal tabular-nums text-stone-500 dark:text-stone-400">
+                  <span className="ml-auto text-sm font-normal tabular-nums text-muted-foreground">
                     {addedCount} added this session
                   </span>
                 )}
@@ -230,17 +230,17 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
 
         {/* Show warning if no users are loaded yet */}
         {users.length === 0 && (
-          <Alert className="bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 mt-4">
-            <AlertDescription className="text-sm text-amber-900">
-              ⚠️ Loading your household users... Please wait a moment before submitting.
+          <Alert className="mt-4 border-border bg-muted">
+            <AlertDescription className="text-sm text-foreground">
+              Loading household members. Please wait a moment before submitting.
             </AlertDescription>
           </Alert>
         )}
 
         {/* Show alert when editing a recurring expense */}
         {expense?.recurringExpenseId && (
-          <Alert className="bg-purple-50 border-purple-200 mt-4">
-            <Repeat className="h-4 w-4 text-purple-600" />
+          <Alert className="mt-4 border-border bg-muted">
+            <Repeat className="h-4 w-4 text-muted-foreground" />
             <AlertDescription className="text-sm">
               This is a recurring expense.
               <Button
@@ -284,7 +284,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
         <form onSubmit={handleSubmit} className="space-y-2 sm:space-y-4 mt-2 sm:mt-4 min-w-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
             <div className="space-y-2">
-              <Label htmlFor="amount" className="text-stone-900 dark:text-stone-100 font-semibold">Amount</Label>
+              <Label htmlFor="amount" className="text-foreground font-semibold">Amount</Label>
               <Input
                 id="amount"
                 ref={amountInputRef}
@@ -299,7 +299,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
               />
             </div>
             <div className="space-y-2 max-w-xs sm:max-w-none">
-              <Label htmlFor="date" className="text-stone-900 dark:text-stone-100 font-semibold">Date</Label>
+              <Label htmlFor="date" className="text-foreground font-semibold">Date</Label>
               <Input
                 id="date"
                 type="date"
@@ -312,7 +312,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="category" className="text-stone-900 dark:text-stone-100 font-semibold">Category</Label>
+            <Label htmlFor="category" className="text-foreground font-semibold">Category</Label>
             <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
               <SelectTrigger className="">
                 <SelectValue />
@@ -332,19 +332,19 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description" className="text-stone-900 dark:text-stone-100 font-semibold">Description</Label>
+            <Label htmlFor="description" className="text-foreground font-semibold">Description</Label>
             <Input
               id="description"
               placeholder="What was this expense for?"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="placeholder:text-stone-900 dark:text-stone-100/60"
+              className="placeholder:text-foreground/60"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="user" className="text-stone-900 dark:text-stone-100 font-semibold">User</Label>
+            <Label htmlFor="user" className="text-foreground font-semibold">User</Label>
             <Select value={formData.userId} onValueChange={(value) => setFormData({ ...formData, userId: value })}>
               <SelectTrigger className="">
                 <SelectValue />
@@ -368,7 +368,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
               checked={formData.isShared}
               onCheckedChange={(checked) => setFormData({ ...formData, isShared: checked === true })}
             />
-            <Label htmlFor="shared" className="cursor-pointer text-stone-900 dark:text-stone-100">
+            <Label htmlFor="shared" className="cursor-pointer text-foreground">
               This is a shared expense (split among all users)
             </Label>
           </div>
@@ -383,7 +383,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
               type="button"
               variant="ghost"
               onClick={() => setOpen(false)}
-              className="text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+              className="text-muted-foreground hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground"
             >
               Cancel
             </Button>
@@ -394,7 +394,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
                   variant="outline"
                   onClick={handleSaveAndAddAnother}
                   disabled={loading || users.length === 0}
-                  className="border-amber-500 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-medium"
+                  className="font-medium"
                 >
                   Save & add another
                 </Button>
@@ -402,7 +402,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
               <Button
                 type="submit"
                 disabled={loading || users.length === 0}
-                className="bg-amber-500 hover:bg-amber-600 text-white font-medium shadow-sm dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950"
+                className="font-medium"
               >
                 {users.length === 0 ? 'Loading users...' : loading ? 'Saving...' : expense ? 'Update' : 'Add Expense'}
               </Button>

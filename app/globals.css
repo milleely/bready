@@ -14,379 +14,223 @@
  *
  * Color tokens (via @theme + Tailwind v4):
  *   --color-*                 base surface colors → bg-*, text-*, border-*, ring-*
- *   --toast-*                 brand-themed accent palette (fresh / golden / caramel / burnt / crust / crumb)
  *   --color-state-*           semantic state aliases (on-track / warning / over-budget / success / info)
- *   --border-*-crust          divider weights from light to bold
  *
  * Elevation tokens:
- *   --shadow-card-rest        cards at rest (default surfaces)
- *   --shadow-card-hover       cards on hover (interactive surfaces)
- *   --shadow-card-prominent   hero / featured cards (one per page max)
+ *   --shadow-card-rest        cards at rest
+ *   --shadow-card-hover       interactive lift
+ *   --shadow-card-prominent   reserved for a single featured surface per page
  *
- * Surface utility classes (defined below):
- *   .surface-page-warm        top-level page background gradient
- *   .surface-card-subtle      default card surface (light amber → dim amber)
- *   .surface-card-emphasized  draws-the-eye card (medium amber gradient)
- *   .surface-card-hero        the loudest surface in a layout (saturated amber/orange)
+ * Surface utility classes:
+ *   .surface-page             page canvas
+ *   .surface-card             default card
  *
  * Semantic state mapping:
- *   on-track   → toast-golden    (#f59e0b)   used for "budget healthy"
- *   warning    → toast-caramel   (#d97706)   used for "approaching budget limit"
- *   over-budget → toast-burnt    (#b45309)   used for "over budget"
- *   success    → state-success   (warm green) used for "settled / paid"
- *   info       → toast-crumb     (#fef3c7)   used for neutral notices
- *
- * Adopting a token: when you reach for a raw Tailwind utility like
- * `bg-gradient-to-br from-amber-50 to-orange-50`, prefer the matching
- * semantic class above so the system stays single-sourced.
+ *   on-track    → sage / herb
+ *   warning     → toasted amber (status)
+ *   over-budget → terracotta
+ *   success     → sage / herb
+ *   info        → warm muted
+ *   brand       → toasted amber / crust
  *
  * =============================================================================
  */
 
 @theme {
-  /* Golden Crust Theme - Light Mode */
-  --color-background: 42 50% 97%;
-  --color-foreground: 33 60% 17%; /* #604b21 equivalent */
-  --color-card: 40 100% 99%;
-  --color-card-foreground: 33 60% 17%;
-  --color-popover: 40 100% 99%;
-  --color-popover-foreground: 33 60% 17%;
-  --color-primary: 43 75% 63%; /* #e3c462 equivalent */
-  --color-primary-foreground: 0 0% 100%;
-  --color-secondary: 48 60% 87%; /* #e7d791 equivalent */
-  --color-secondary-foreground: 33 60% 17%;
-  --color-muted: 48 95% 76%; /* #fdf885 equivalent */
-  --color-muted-foreground: 33 30% 45%;
-  --color-accent: 43 75% 63%;
-  --color-accent-foreground: 0 0% 100%;
-  --color-destructive: 0 70% 55%;
-  --color-destructive-foreground: 0 0% 100%;
-  --color-border: 43 60% 80%;
-  --color-input: 43 60% 80%;
-  --color-ring: 43 75% 63%;
-  --radius: 1rem;
+  /* Warm Crust & Linen — light oat / linen surfaces */
+  --color-background: hsl(40 32% 96%);
+  --color-foreground: hsl(26 22% 16%);
+  --color-card: hsl(42 40% 99%);
+  --color-card-foreground: hsl(26 22% 16%);
+  --color-popover: hsl(42 40% 99%);
+  --color-popover-foreground: hsl(26 22% 16%);
+  --color-primary: hsl(30 68% 40%);
+  --color-primary-foreground: hsl(42 40% 99%);
+  --color-secondary: hsl(38 24% 93%);
+  --color-secondary-foreground: hsl(26 20% 20%);
+  --color-muted: hsl(38 22% 93%);
+  --color-muted-foreground: hsl(28 10% 40%);
+  --color-accent: hsl(34 38% 92%);
+  --color-accent-foreground: hsl(28 48% 28%);
+  --color-destructive: hsl(10 48% 44%);
+  --color-destructive-foreground: hsl(42 40% 99%);
+  --color-border: hsl(34 18% 86%);
+  --color-input: hsl(34 18% 86%);
+  --color-ring: hsl(30 68% 42%);
+  --color-sage: hsl(146 26% 34%);
+  --color-sage-muted: hsl(146 22% 93%);
+  --color-terracotta: hsl(10 48% 44%);
+  --color-terracotta-muted: hsl(12 42% 95%);
+  --radius: 0.75rem;
 
-  /* Display font (Fraunces) — exposed by next/font in app/layout.tsx */
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-display: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 
-  /* Chart colors */
-  --chart-1: 43 75% 63%; /* #e3c462 */
-  --chart-2: 48 60% 87%; /* #e7d791 */
-  --chart-3: 33 60% 17%; /* #604b21 */
-  --chart-4: 48 95% 76%; /* #fdf885 */
-  --chart-5: 40 90% 70%;
+  --chart-1: 30 68% 42%;
+  --chart-2: 146 26% 36%;
+  --chart-3: 24 38% 38%;
+  --chart-4: 10 48% 48%;
+  --chart-5: 42 42% 52%;
 
-  /* Toast-Themed Status Colors */
-  --toast-fresh: 43 96% 56%; /* #fbbf24 - Fresh toast (success/shared) */
-  --toast-golden: 38 92% 50%; /* #f59e0b - Golden toast (primary) */
-  --toast-caramel: 32 95% 44%; /* #d97706 - Caramelized (warning) */
-  --toast-burnt: 25 91% 37%; /* #b45309 - Burnt toast (error) */
-  --toast-crust: 25 90% 32%; /* #92400e - Dark crust (critical) */
-  --toast-crumb: 48 95% 88%; /* #fef3c7 - Bread crumb (info) */
+  --color-state-on-track: hsl(146 26% 34%);
+  --color-state-warning: hsl(32 78% 42%);
+  --color-state-over-budget: hsl(10 48% 44%);
+  --color-state-success: hsl(146 26% 34%);
+  --color-state-info: hsl(28 10% 42%);
 
-  /* Crust Border Colors */
-  --border-light-crust: 48 77% 76%; /* #fde68a - Light dividers */
-  --border-golden-crust: 43 96% 56%; /* #fbbf24 - Medium borders */
-  --border-dark-crust: 32 95% 44%; /* #d97706 - Strong borders */
-  --border-burnt-crust: 25 90% 32%; /* #92400e - Bold borders */
-
-  /* Semantic state colors — aliases over toast-* for clarity at call site */
-  --color-state-on-track: 38 92% 50%;     /* toast-golden  — budget healthy */
-  --color-state-warning: 32 95% 44%;      /* toast-caramel — approaching limit */
-  --color-state-over-budget: 25 91% 37%;  /* toast-burnt   — over budget */
-  --color-state-success: 142 50% 42%;     /* warm sage     — settled / paid */
-  --color-state-info: 48 95% 88%;         /* toast-crumb   — neutral notice */
-
-  /* Elevation tokens — warm-tinted shadows so depth still feels Bready */
-  --shadow-card-rest: 0 1px 3px rgba(146, 64, 14, 0.08), 0 1px 2px rgba(146, 64, 14, 0.06);
-  --shadow-card-hover: 0 6px 16px rgba(146, 64, 14, 0.14), 0 2px 6px rgba(146, 64, 14, 0.08);
-  --shadow-card-prominent: 0 16px 40px rgba(146, 64, 14, 0.20), 0 6px 14px rgba(146, 64, 14, 0.10);
+  --shadow-card-rest: 0 1px 2px rgba(68, 46, 28, 0.05), 0 1px 3px rgba(68, 46, 28, 0.06);
+  --shadow-card-hover: 0 8px 20px rgba(68, 46, 28, 0.08), 0 2px 6px rgba(68, 46, 28, 0.05);
+  --shadow-card-prominent: 0 12px 28px rgba(68, 46, 28, 0.10), 0 4px 10px rgba(68, 46, 28, 0.06);
 }
 
-/*
- * Dark mode token overrides — applied when next-themes adds `.dark` to <html>.
- * Canvas darkens to stone-950; brand amber brightens to amber-400 so the
- * accent stays warm against the cooler dark surface.
- */
 .dark {
-  --color-background: 24 6% 10%;     /* stone-950 */
-  --color-foreground: 40 20% 92%;
-  --color-card: 24 6% 14%;           /* stone-900 */
-  --color-card-foreground: 40 20% 92%;
-  --color-popover: 24 6% 14%;
-  --color-popover-foreground: 40 20% 92%;
-  --color-primary: 38 92% 60%;       /* amber-400 — brand brightens, canvas darkens */
-  --color-primary-foreground: 24 6% 10%;
-  --color-secondary: 24 5% 22%;
-  --color-secondary-foreground: 40 20% 92%;
-  --color-muted: 24 5% 18%;
-  --color-muted-foreground: 40 10% 65%;
-  --color-accent: 24 5% 22%;
-  --color-accent-foreground: 40 20% 92%;
-  --color-destructive: 0 65% 50%;
-  --color-destructive-foreground: 40 20% 92%;
-  --color-border: 24 5% 22%;         /* stone-800 */
-  --color-input: 24 5% 22%;
-  --color-ring: 38 92% 60%;
+  /* Dark rye / espresso surfaces */
+  --color-background: hsl(24 14% 8%);
+  --color-foreground: hsl(38 24% 93%);
+  --color-card: hsl(24 12% 11%);
+  --color-card-foreground: hsl(38 24% 93%);
+  --color-popover: hsl(24 12% 12%);
+  --color-popover-foreground: hsl(38 24% 93%);
+  --color-primary: hsl(34 74% 54%);
+  --color-primary-foreground: hsl(24 18% 10%);
+  --color-secondary: hsl(24 10% 16%);
+  --color-secondary-foreground: hsl(38 24% 93%);
+  --color-muted: hsl(24 10% 16%);
+  --color-muted-foreground: hsl(34 12% 66%);
+  --color-accent: hsl(28 22% 16%);
+  --color-accent-foreground: hsl(36 62% 72%);
+  --color-destructive: hsl(10 52% 52%);
+  --color-destructive-foreground: hsl(38 24% 96%);
+  --color-border: hsl(26 10% 18%);
+  --color-input: hsl(26 10% 18%);
+  --color-ring: hsl(34 74% 54%);
+  --color-sage: hsl(146 28% 58%);
+  --color-sage-muted: hsl(146 18% 16%);
+  --color-terracotta: hsl(10 52% 62%);
+  --color-terracotta-muted: hsl(10 22% 16%);
 
-  /* Elevation in dark mode uses softer black shadows — warm tint disappears */
-  --shadow-card-rest: 0 1px 3px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.15);
-  --shadow-card-hover: 0 6px 16px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.20);
-  --shadow-card-prominent: 0 16px 40px rgba(0, 0, 0, 0.45), 0 6px 14px rgba(0, 0, 0, 0.25);
+  --shadow-card-rest: 0 1px 2px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.18);
+  --shadow-card-hover: 0 10px 24px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --shadow-card-prominent: 0 16px 36px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.24);
 }
 
 body {
-  font-feature-settings: "rlig" 1, "calt" 1;
-  /* Currency and tabular data align to a grid by default — opt out with .font-prop */
+  font-feature-settings: "rlig" 1, "calt" 1, "tnum" 1;
   font-variant-numeric: tabular-nums;
+  background: var(--color-background);
+  color: var(--color-foreground);
 }
 
-/* Display font (Fraunces) — for hero numerals and page titles only */
 .font-display {
-  font-family: var(--font-display), ui-serif, Georgia, serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
 }
 
-/* Opt-out when proportional figures are wanted (rare in this app) */
 .font-prop {
   font-variant-numeric: normal;
 }
 
-/* Golden Crust Gradient Text */
-.gradient-text-golden {
-  background: linear-gradient(135deg, #e3c462, #604b21);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.tabular-nums,
+[data-currency] {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Keyboard Navigation Focus Styles - WCAG 2.1 AA Compliant */
-/* Use focus-visible to show focus only for keyboard navigation, not mouse clicks */
 *:focus-visible {
-  outline: 2px solid hsl(var(--color-ring));
+  outline: 2px solid var(--color-ring);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
 
-/* Enhanced focus for buttons and interactive elements */
 button:focus-visible,
 a:focus-visible,
 [role="button"]:focus-visible {
-  outline: 3px solid hsl(var(--color-ring));
+  outline: 2px solid var(--color-ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px hsl(var(--color-ring) / 0.2);
+  box-shadow: 0 0 0 4px hsl(from var(--color-ring) h s l / 0.16);
 }
 
-/*
- * Focus styles for form inputs — pure box-shadow ring (no outline).
- *
- * Rationale: `outline` on elements with `border-radius` renders inconsistently
- * across engines (Chrome historically clipped one edge thinner than the
- * others). `box-shadow` follows the element's border-path, so the ring is
- * mathematically even on all four sides regardless of corner radius.
- *
- * Two-layer shadow: a 2px solid inner ring (the "I'm focused" signal) and a
- * 4px soft outer glow at 20% opacity (the "this is the active field" halo).
- */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: none;
-  border-color: hsl(var(--color-ring));
+  border-color: var(--color-ring);
   box-shadow:
-    0 0 0 2px hsl(var(--color-ring) / 0.55),
-    0 0 0 4px hsl(var(--color-ring) / 0.18);
+    0 0 0 2px hsl(from var(--color-ring) h s l / 0.45),
+    0 0 0 4px hsl(from var(--color-ring) h s l / 0.14);
 }
 
-/* Focus for custom components like dialog triggers */
 [data-radix-collection-item]:focus-visible {
-  outline: 2px solid hsl(var(--color-ring));
+  outline: 2px solid var(--color-ring);
   outline-offset: 2px;
 }
 
-/* Ensure skip links are visible on focus */
 .skip-link:focus {
   position: fixed;
   top: 1rem;
   left: 1rem;
   z-index: 9999;
   padding: 1rem;
-  background: hsl(var(--color-background));
-  border: 2px solid hsl(var(--color-ring));
+  background: var(--color-background);
+  border: 2px solid var(--color-ring);
   border-radius: 0.5rem;
 }
 
-/* Bottom Sheet Animation */
 @keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .animate-fade-in {
   animation: fade-in 200ms ease-out;
 }
 
-/* Diamond Texture Pattern (inspired by Toast Slice logo) */
-.toast-texture {
-  background-image:
-    linear-gradient(45deg, transparent 30%, rgba(217, 119, 6, 0.1) 50%, transparent 70%),
-    linear-gradient(-45deg, transparent 30%, rgba(217, 119, 6, 0.1) 50%, transparent 70%);
-  background-size: 20px 20px;
-  background-position: 0 0, 10px 10px;
-}
-
-.toast-texture-subtle {
-  background-image:
-    linear-gradient(45deg, transparent 40%, rgba(217, 119, 6, 0.05) 50%, transparent 60%),
-    linear-gradient(-45deg, transparent 40%, rgba(217, 119, 6, 0.05) 50%, transparent 60%);
-  background-size: 30px 30px;
-}
-
-.toast-texture-dense {
-  background-image:
-    linear-gradient(45deg, transparent 25%, rgba(217, 119, 6, 0.15) 50%, transparent 75%),
-    linear-gradient(-45deg, transparent 25%, rgba(217, 119, 6, 0.15) 50%, transparent 75%);
-  background-size: 15px 15px;
-}
-
-/*
- * Semantic Surface Gradients — preferred for new code over raw `from-* to-*`
- * Tailwind utilities. Each maps to a single visual purpose so a future
- * palette tweak lives in one place per class.
- */
-/*
- * Page canvas — neutralized to stone so amber accents can carry the brand
- * without competing. Amber lives in the hero, the brand mark, and CTAs.
- */
+.surface-page,
 .surface-page-warm {
-  background: linear-gradient(180deg, #fafaf9 0%, #f5f5f4 100%); /* stone-50 → stone-100 */
+  background: var(--color-background);
 }
 
-.dark .surface-page-warm {
-  background: linear-gradient(180deg, #1c1917 0%, #0c0a09 100%); /* stone-900 → stone-950 */
-}
-
-.surface-card-subtle {
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-}
-
+.surface-card,
+.surface-card-subtle,
 .surface-card-emphasized {
-  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
 }
 
 .surface-card-hero {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
 }
 
-/*
- * Elevation utility classes that consume the warm-tinted shadow tokens above.
- * Use .elevation-rest by default; pair with hover-elevation-* for interactive lift.
- */
 .elevation-rest { box-shadow: var(--shadow-card-rest); }
 .elevation-hover { box-shadow: var(--shadow-card-hover); }
 .elevation-prominent { box-shadow: var(--shadow-card-prominent); }
 .hover-elevation-hover:hover { box-shadow: var(--shadow-card-hover); transition: box-shadow 200ms ease-out; }
 .hover-elevation-prominent:hover { box-shadow: var(--shadow-card-prominent); transition: box-shadow 200ms ease-out; }
 
-/* Toast Gradient System */
-.toast-gradient-light {
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fed7aa 100%);
-}
-
-.toast-gradient-medium {
-  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 50%, #f59e0b 100%);
-}
-
-.toast-gradient-golden {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
-}
-
-.toast-gradient-dark {
-  background: linear-gradient(135deg, #b45309 0%, #92400e 50%, #78350f 100%);
-}
-
-.toast-gradient-horizontal {
-  background: linear-gradient(90deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
-}
-
+/* Legacy toast utilities remapped so leftover class names stay harmless */
+.toast-gradient-light,
+.toast-gradient-medium,
+.toast-gradient-golden,
+.toast-gradient-dark,
+.toast-gradient-horizontal,
 .toast-gradient-radial {
-  background: radial-gradient(circle at top left, #fde68a 0%, #f59e0b 50%, #b45309 100%);
+  background: var(--color-primary);
 }
 
-/* Crust Border Treatment */
-.toast-crust-border {
-  border: 3px solid hsl(var(--border-dark-crust));
-  box-shadow:
-    inset 0 0 0 1px hsl(var(--border-golden-crust)),
-    inset 0 0 0 2px hsl(var(--toast-golden)),
-    0 2px 4px rgba(146, 64, 14, 0.2);
-}
-
+.toast-crust-border,
 .toast-crust-border-light {
-  border: 2px solid hsl(var(--border-golden-crust));
-  box-shadow:
-    inset 0 0 0 1px hsl(var(--border-light-crust)),
-    0 1px 3px rgba(217, 119, 6, 0.15);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card-rest);
 }
 
-/* Toasting Animation (replaces generic pulse for loading states) */
-@keyframes toasting {
-  0% {
-    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  }
-  50% {
-    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-  }
-  100% {
-    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-  }
+.gradient-text-golden {
+  color: var(--color-foreground);
+  background: none;
+  -webkit-text-fill-color: unset;
 }
 
-.animate-toasting {
-  animation: toasting 2s ease-in-out infinite;
-}
-
-/* Breathing Animation (for Toast Mascot) */
-@keyframes breathe {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.03);
-  }
-}
-
-.animate-breathe {
-  animation: breathe 1.5s ease-in-out infinite;
-}
-
-/*
- * Reduced motion — turn off decorative loops for users who request it.
- * The motion library handles JS-driven animations separately via the
- * useReducedMotion hook in /hooks/use-reduced-motion.ts.
- */
 @media (prefers-reduced-motion: reduce) {
-  .animate-toasting,
-  .animate-breathe,
   .animate-fade-in {
     animation: none;
   }
-  .toast-mascot-3d:hover {
-    transform: none;
-  }
-}
-
-/* Toast Mascot 3D Depth Enhancements */
-.toast-mascot-3d {
-  filter: drop-shadow(2px 4px 6px rgba(146, 64, 14, 0.15));
-}
-
-.toast-mascot-3d:hover {
-  filter: drop-shadow(3px 6px 8px rgba(146, 64, 14, 0.25));
-  transform: translateY(-2px);
-  transition: all 0.3s ease;
 }

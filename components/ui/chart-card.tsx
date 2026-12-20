@@ -20,18 +20,18 @@ export function ChartCard({
   return (
     <section
       className={cn(
-        "flex flex-col rounded-xl border border-stone-200 bg-card elevation-rest dark:border-stone-800",
+        "flex flex-col rounded-xl border border-border bg-card elevation-rest",
         className
       )}
       {...props}
     >
-      <header className="flex items-start justify-between gap-4 border-b border-stone-200 px-5 py-4 dark:border-stone-800">
+      <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-semibold text-stone-900 dark:text-stone-100">
+          <h3 className="text-sm font-semibold text-foreground">
             {title}
           </h3>
           {description && (
-            <p className="mt-0.5 text-sm text-stone-600 dark:text-stone-400">
+            <p className="mt-0.5 text-sm text-muted-foreground">
               {description}
             </p>
           )}
@@ -40,7 +40,7 @@ export function ChartCard({
       </header>
       <div className="flex-1 p-5">{children}</div>
       {footer && (
-        <footer className="border-t border-stone-200 px-5 py-3 text-sm text-stone-600 dark:border-stone-800 dark:text-stone-400">
+        <footer className="border-t border-border px-5 py-3 text-sm text-muted-foreground">
           {footer}
         </footer>
       )}

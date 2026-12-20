@@ -26,7 +26,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
   const selectedRecurringDays = ["1", "3", "7"]
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bell className="h-5 w-5" />
@@ -35,7 +35,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
         <CardDescription className="mt-1.5">
           Manage how you receive updates about your finances
           {userEmail && (
-            <span className="block mt-1 text-stone-600">
+            <span className="block mt-1 text-muted-foreground">
               <Mail className="h-3 w-3 inline mr-1" />
               Notifications will be sent to: {userEmail}
             </span>
@@ -44,12 +44,12 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Coming Soon Banner */}
-        <div className="bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 p-4 rounded-md">
+        <div className="bg-muted border-l-4 border-primary p-4 rounded-md">
           <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-semibold text-amber-900">Coming Soon</p>
-              <p className="text-sm text-amber-800 mt-1">
+              <p className="font-semibold text-foreground">Coming Soon</p>
+              <p className="text-sm text-muted-foreground mt-1">
                 This is a preview of the notification settings interface.
               </p>
             </div>
@@ -62,12 +62,12 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
             <Label className="text-base font-medium">
               Budget Alerts
             </Label>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted-foreground">
               Get notified when you reach spending thresholds
             </p>
           </div>
           <div className="space-y-2">
-            <Label className="text-sm text-stone-700 block">
+            <Label className="text-sm text-foreground block">
               Alert Thresholds (%)
             </Label>
             <div>
@@ -75,14 +75,14 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="max-w-xs w-full justify-between bg-white hover:bg-stone-50 dark:bg-stone-950/50 dark:hover:bg-stone-800"
+                    className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                     disabled
                   >
                     <div className="flex gap-1 flex-wrap">
                       {selectedThresholds.map(threshold => (
                         <Badge
                           key={threshold}
-                          className="bg-amber-100 text-amber-800 border-amber-200"
+                          className="bg-muted text-foreground border-border"
                         >
                           {threshold}%
                         </Badge>
@@ -93,7 +93,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 </PopoverTrigger>
               </Popover>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Select one or more thresholds to receive alerts
             </p>
           </div>
@@ -105,12 +105,12 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
             <Label className="text-base font-medium">
               Settlement Reminders
             </Label>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted-foreground">
               Remind you about pending payments
             </p>
           </div>
           <div className="space-y-2">
-            <Label className="text-sm text-stone-700 block">
+            <Label className="text-sm text-foreground block">
               Remind on
             </Label>
             <div>
@@ -118,14 +118,14 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="max-w-xs w-full justify-between bg-white hover:bg-stone-50 dark:bg-stone-950/50 dark:hover:bg-stone-800"
+                    className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                     disabled
                   >
                     <div className="flex gap-1 flex-wrap">
                       {selectedSettlementDays.map(day => (
                         <Badge
                           key={day}
-                          className="bg-amber-100 text-amber-800 border-amber-200"
+                          className="bg-muted text-foreground border-border"
                         >
                           {day === 'first' ? 'First day' : 'Last day'}
                         </Badge>
@@ -136,7 +136,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 </PopoverTrigger>
               </Popover>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Send reminders on specific days each month
             </p>
           </div>
@@ -148,12 +148,12 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
             <Label className="text-base font-medium">
               Recurring Expense Reminders
             </Label>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted-foreground">
               Get notified before recurring expenses are due
             </p>
           </div>
           <div className="space-y-2">
-            <Label className="text-sm text-stone-700 block">
+            <Label className="text-sm text-foreground block">
               Remind before (days)
             </Label>
             <div>
@@ -161,14 +161,14 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="max-w-xs w-full justify-between bg-white hover:bg-stone-50 dark:bg-stone-950/50 dark:hover:bg-stone-800"
+                    className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                     disabled
                   >
                     <div className="flex gap-1 flex-wrap">
                       {selectedRecurringDays.map(day => (
                         <Badge
                           key={day}
-                          className="bg-amber-100 text-amber-800 border-amber-200"
+                          className="bg-muted text-foreground border-border"
                         >
                           {day} {day === '1' ? 'day' : 'days'}
                         </Badge>
@@ -179,7 +179,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 </PopoverTrigger>
               </Popover>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Send reminder this many days before due date
             </p>
           </div>
@@ -192,13 +192,13 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
               id="email-enabled"
               checked={true}
               disabled
-              className="h-5 w-5 data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
+              className="h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
             />
             <div className="flex-1">
               <Label htmlFor="email-enabled" className="text-base font-medium">
                 Email Notifications
               </Label>
-              <p className="text-sm text-stone-600">
+              <p className="text-sm text-muted-foreground">
                 Receive notifications via email
               </p>
             </div>
@@ -209,7 +209,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
         <div className="flex justify-end pt-4">
           <Button
             disabled
-            className="bg-amber-600 hover:bg-amber-700 text-white opacity-50 cursor-not-allowed"
+            className="opacity-50 cursor-not-allowed"
           >
             Save Settings
           </Button>

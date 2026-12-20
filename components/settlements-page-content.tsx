@@ -167,7 +167,7 @@ export function SettlementsPageContent({ month }: SettlementsPageContentProps) {
           {Array.from({ length: 2 }).map((_, i) => (
             <div
               key={i}
-              className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-card p-5 shadow-sm dark:border-stone-800"
+              className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm dark:border-border"
             >
               <div className="flex items-center justify-between">
                 <Skeleton className="h-3 w-24" />
@@ -185,11 +185,11 @@ export function SettlementsPageContent({ month }: SettlementsPageContentProps) {
             <Skeleton className="h-6 w-48" />
             <Skeleton className="h-3 w-72" />
           </div>
-          <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800 p-6 space-y-4">
+          <div className="rounded-xl border border-border bg-card shadow-sm dark:border-border p-6 space-y-4">
             {Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between gap-4 rounded-lg border border-stone-200 bg-stone-50 p-4 dark:border-stone-800 dark:bg-stone-950/50"
+                className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted p-4 dark:border-border dark:bg-muted"
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <Skeleton className="h-10 w-10 rounded-full flex-shrink-0" />
@@ -212,8 +212,8 @@ export function SettlementsPageContent({ month }: SettlementsPageContentProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`${getMonthName(selectedMonth)} settlements`}
-        description="Who owes whom."
+        title="Settlements"
+        description={`${getMonthName(selectedMonth)} shared balances.`}
       />
 
       {/* Summary Cards */}
@@ -240,7 +240,7 @@ export function SettlementsPageContent({ month }: SettlementsPageContentProps) {
           icon={CheckCircle2}
           title="Nothing to settle"
           description={`Everyone's even for ${getMonthName(selectedMonth)}.`}
-          className="rounded-xl border border-stone-200 bg-card dark:border-stone-800"
+          className="rounded-xl border border-border bg-card dark:border-border"
         />
       )}
 

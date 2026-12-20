@@ -47,24 +47,22 @@ function NavLink({
       href={month ? `${item.href}?month=${month}` : item.href}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "group relative flex items-center rounded-md text-sm font-medium transition-colors",
-        // Use a 2px left rule on active rows; pad the rest so contents don't shift
+        "group relative flex items-center rounded-lg text-sm font-medium transition-colors",
         isActive
-          ? "border-l-2 border-amber-500 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
-          : "border-l-2 border-transparent text-stone-700 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100",
+          ? "bg-accent text-accent-foreground"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
         collapsed ? "h-10 w-10 justify-center" : "gap-3 px-3 py-2"
       )}
       title={collapsed ? item.title : undefined}
     >
-      <Icon className={cn("h-4 w-4 flex-shrink-0", isActive && "text-amber-700 dark:text-amber-400")} />
+      <Icon className={cn("h-4 w-4 flex-shrink-0", isActive && "text-primary")} />
       {!collapsed && (
         <>
           <span className="flex-1 truncate">{item.title}</span>
           {item.kbd && (
             <kbd
               className={cn(
-                "hidden lg:inline-flex items-center rounded border border-stone-200 bg-stone-50/80 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-stone-500 transition-opacity",
-                "dark:border-stone-700 dark:bg-stone-900/80 dark:text-stone-400",
+                "hidden lg:inline-flex items-center rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-muted-foreground",
                 isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
               )}
               aria-hidden="true"
@@ -94,7 +92,7 @@ function NavSection({
   return (
     <div className="space-y-1">
       {!collapsed && (
-        <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+        <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           {label}
         </div>
       )}

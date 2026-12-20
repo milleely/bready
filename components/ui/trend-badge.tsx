@@ -23,8 +23,8 @@ function toneFor(direction: TrendDirection, invert: boolean): {
 } {
   if (direction === "flat") {
     return {
-      text: "text-stone-600 dark:text-stone-400",
-      bg: "bg-stone-100 dark:bg-stone-800/60",
+      text: "text-muted-foreground",
+      bg: "bg-muted",
       Icon: Minus,
     }
   }
@@ -34,15 +34,15 @@ function toneFor(direction: TrendDirection, invert: boolean): {
 
   if (isGood) {
     return {
-      text: "text-emerald-700 dark:text-emerald-300",
-      bg: "bg-emerald-50 dark:bg-emerald-950/40",
+      text: "text-sage",
+      bg: "bg-sage-muted",
       Icon: isUp ? ArrowUpRight : ArrowDownRight,
     }
   }
 
   return {
-    text: "text-rose-700 dark:text-rose-300",
-    bg: "bg-rose-50 dark:bg-rose-950/40",
+    text: "text-terracotta",
+    bg: "bg-terracotta-muted",
     Icon: isUp ? ArrowUpRight : ArrowDownRight,
   }
 }

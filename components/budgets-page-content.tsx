@@ -144,7 +144,7 @@ export function BudgetsPageContent({ month }: BudgetsPageContentProps) {
         </div>
 
         {/* Single wrapping Card matching EnhancedBudgetProgress: title + vertical stack of budget rows */}
-        <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+        <div className="rounded-xl border border-border bg-card shadow-sm dark:border-border">
           <div className="p-6 pb-2">
             <Skeleton className="h-6 w-40" />
           </div>
@@ -152,7 +152,7 @@ export function BudgetsPageContent({ month }: BudgetsPageContentProps) {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-3 dark:border-stone-800 dark:bg-stone-950/50"
+                className="rounded-xl border border-border bg-muted p-4 space-y-3 dark:border-border dark:bg-muted"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -180,8 +180,8 @@ export function BudgetsPageContent({ month }: BudgetsPageContentProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`${getMonthName(selectedMonth)} budgets`}
-        description="Limits and how they're breathing."
+        title="Budgets"
+        description={`${getMonthName(selectedMonth)} limits and pacing.`}
         actions={
           <Suspense fallback={null}>
             <BudgetDialog
@@ -205,8 +205,8 @@ export function BudgetsPageContent({ month }: BudgetsPageContentProps) {
         <EmptyState
           icon={Target}
           title="No budgets yet"
-          description="Set a limit on any category to see how the month is breathing."
-          className="rounded-xl border-2 border-dashed border-stone-200 bg-card dark:border-stone-700"
+          description="Set a category limit to track pacing for this month."
+          className="rounded-xl border border-dashed border-border bg-card"
         />
       ) : (
         <EnhancedBudgetProgress

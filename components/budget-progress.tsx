@@ -53,7 +53,7 @@ export function BudgetProgress({ budgets, spendingByCategory }: BudgetProgressPr
                     />
                     <span className="font-medium">{categoryInfo?.label || budget.category}</span>
                   </div>
-                  <span className={isOverBudget ? "text-red-600 font-semibold" : "text-muted-foreground"}>
+                  <span className={isOverBudget ? "text-terracotta font-semibold" : "text-muted-foreground"}>
                     {formatCurrency(spent)} / {formatCurrency(budget.amount)}
                   </span>
                 </div>
@@ -61,7 +61,7 @@ export function BudgetProgress({ budgets, spendingByCategory }: BudgetProgressPr
                   <div
                     className={`h-full transition-all ${
                       isOverBudget
-                        ? "bg-red-500"
+                        ? "bg-terracotta-muted0"
                         : percentage > 80
                           ? "bg-yellow-500"
                           : "bg-green-500"
@@ -70,7 +70,7 @@ export function BudgetProgress({ budgets, spendingByCategory }: BudgetProgressPr
                   />
                 </div>
                 {isOverBudget && (
-                  <p className="text-xs text-red-600 font-medium">
+                  <p className="text-xs text-terracotta font-medium">
                     Over budget by {formatCurrency(spent - budget.amount)}
                   </p>
                 )}

@@ -56,7 +56,7 @@ export function SettingsPageContent() {
         </div>
 
         {/* UserManagement card — header (title + Add User button) + member rows */}
-        <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+        <div className="rounded-xl border border-border bg-card shadow-sm dark:border-border">
           <div className="flex items-center justify-between p-6 pb-4">
             <div className="space-y-2">
               <Skeleton className="h-5 w-44" />
@@ -68,7 +68,7 @@ export function SettingsPageContent() {
             {Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4 dark:border-stone-800 dark:bg-stone-950/50"
+                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted p-4 dark:border-border dark:bg-muted"
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <Skeleton className="h-10 w-10 rounded-full flex-shrink-0" />
@@ -91,7 +91,7 @@ export function SettingsPageContent() {
           {Array.from({ length: 2 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800 p-6 space-y-4"
+              className="rounded-xl border border-border bg-card shadow-sm dark:border-border p-6 space-y-4"
             >
               <div className="space-y-2">
                 <Skeleton className="h-5 w-44" />
@@ -118,7 +118,7 @@ export function SettingsPageContent() {
         title="Settings"
         description="Your household, your rules."
         actions={
-          <Badge variant="outline" className="bg-amber-50 border-amber-300 text-amber-800 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-300">
+          <Badge variant="outline">
             {users.length} / 4 members
           </Badge>
         }

@@ -86,7 +86,7 @@ export default function SpendingSparkline({
           </linearGradient>
         </defs>
         <ChartTooltip
-          cursor={{ stroke: "hsl(var(--color-border))", strokeWidth: 1 }}
+          cursor={{ stroke: "var(--color-border)", strokeWidth: 1 }}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null
             const data = payload[0].payload
@@ -103,11 +103,11 @@ export default function SpendingSparkline({
             const isAboveAvg = data.spending > avgSpending
 
             return (
-              <div className="rounded-md border border-stone-200 bg-card px-3 py-2 shadow-md dark:border-stone-800">
-                <p className="text-xs font-medium text-stone-600 dark:text-stone-400">
+              <div className="rounded-md border border-border bg-card px-3 py-2 shadow-md dark:border-border">
+                <p className="text-xs font-medium text-muted-foreground">
                   {formattedDate}
                 </p>
-                <p className="font-display text-lg font-semibold tabular-nums text-stone-900 dark:text-stone-100">
+                <p className="font-display text-lg font-semibold tabular-nums text-foreground">
                   {formatCurrency(data.spending)}
                 </p>
                 {data.spending > 0 && (
@@ -115,8 +115,8 @@ export default function SpendingSparkline({
                     className={
                       "text-xs tabular-nums " +
                       (isAboveAvg
-                        ? "text-rose-600 dark:text-rose-400"
-                        : "text-emerald-600 dark:text-emerald-400")
+                        ? "text-terracotta"
+                        : "text-sage")
                     }
                   >
                     {isAboveAvg ? "+" : ""}
@@ -137,7 +137,7 @@ export default function SpendingSparkline({
           dot={false}
           activeDot={{
             r: 4,
-            fill: "hsl(var(--color-background))",
+            fill: "var(--color-background)",
             strokeWidth: 2,
             stroke: "hsl(var(--chart-1))",
           }}

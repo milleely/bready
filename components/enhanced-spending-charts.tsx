@@ -69,7 +69,7 @@ export const EnhancedSpendingCharts = React.memo(function EnhancedSpendingCharts
               content={
                 <ChartTooltipContent
                   hideLabel
-                  className="border-stone-200 bg-card text-stone-900 shadow-md dark:border-stone-800 dark:text-stone-100"
+                  className="border-border bg-card text-foreground shadow-md dark:border-border dark:text-foreground"
                   formatter={(value, name) => (
                     <>
                       <span className="font-medium">{name}</span>
@@ -94,15 +94,15 @@ export const EnhancedSpendingCharts = React.memo(function EnhancedSpendingCharts
           {categoryData.map((item) => (
             <div
               key={item.category}
-              className="flex items-center gap-2 text-xs text-stone-700 dark:text-stone-300"
+              className="flex items-center gap-2 text-xs text-foreground"
             >
               <div
-                className="h-2.5 w-2.5 rounded-sm ring-1 ring-stone-200 dark:ring-stone-700"
+                className="h-2.5 w-2.5 rounded-sm ring-1 ring-border"
                 style={{ backgroundColor: item.fill }}
                 aria-hidden="true"
               />
               <span className="font-medium truncate">{item.category}</span>
-              <span className="ml-auto tabular-nums font-semibold text-stone-900 dark:text-stone-100">
+              <span className="ml-auto tabular-nums font-semibold text-foreground">
                 {formatCurrency(item.amount)}
               </span>
             </div>
@@ -123,7 +123,7 @@ export const EnhancedSpendingCharts = React.memo(function EnhancedSpendingCharts
           {spendingPerPerson.map((person) => (
             <div
               key={person.name}
-              className="rounded-lg border border-stone-200 bg-card p-4 transition-shadow hover-elevation-hover dark:border-stone-800"
+              className="rounded-lg border border-border bg-card p-4 transition-shadow hover-elevation-hover dark:border-border"
             >
               <div className="flex items-center gap-3">
                 <div
@@ -134,37 +134,37 @@ export const EnhancedSpendingCharts = React.memo(function EnhancedSpendingCharts
                   {person.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-medium text-stone-700 dark:text-stone-300 truncate">
+                  <h3 className="text-sm font-medium text-foreground truncate">
                     {person.name}
                   </h3>
-                  <p className="font-display text-2xl font-semibold tabular-nums text-stone-900 dark:text-stone-100">
+                  <p className="font-display text-2xl font-semibold tabular-nums text-foreground">
                     {formatCurrency(person.total)}
                   </p>
                 </div>
               </div>
-              <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-stone-200 pt-3 dark:border-stone-800">
+              <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-border pt-3 dark:border-border">
                 <div>
-                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Personal
                   </dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-stone-900 dark:text-stone-100">
+                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
                     {formatCurrency(person.personal)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Shared
                   </dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-stone-900 dark:text-stone-100">
+                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
                     {formatCurrency(person.shared)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                  <dt className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     <Repeat className="h-3 w-3" aria-hidden="true" />
                     Subscriptions
                   </dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-stone-900 dark:text-stone-100">
+                  <dd className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
                     {person.subscriptionCount}
                   </dd>
                 </div>
