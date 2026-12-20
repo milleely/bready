@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { formatCurrency, categories, cn } from "@/lib/utils"
+import { monthDateBounds } from "@/lib/dates"
 import Link from "next/link"
 // 🚀 PERFORMANCE: Lazy load chart component to reduce initial bundle size
 const SpendingSparkline = lazy(() => import("@/components/spending-sparkline"))
@@ -126,13 +127,8 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
     try {
       const prevMonth = getPreviousMonthOf(selectedMonth)
 
-      const [year, month] = selectedMonth.split('-').map(Number)
-      const startDate = new Date(year, month - 1, 1).toISOString().split('T')[0]
-      const endDate = new Date(year, month, 0).toISOString().split('T')[0]
-
-      const [prevYear, prevMonthNum] = prevMonth.split('-').map(Number)
-      const prevStartDate = new Date(prevYear, prevMonthNum - 1, 1).toISOString().split('T')[0]
-      const prevEndDate = new Date(prevYear, prevMonthNum, 0).toISOString().split('T')[0]
+      const { startDate, endDate } = monthDateBounds(selectedMonth)
+      const { startDate: prevStartDate, endDate: prevEndDate } = monthDateBounds(prevMonth)
 
       const [statsRes, budgetsRes, expensesRes, settlementsRes, prevStatsRes, recurringRes] = await Promise.all([
         fetch(`/api/stats?startDate=${startDate}&endDate=${endDate}`),

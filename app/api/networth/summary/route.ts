@@ -18,7 +18,7 @@ import {
 } from "@/lib/networth/calculations"
 import { categorizeBudgetType } from "@/lib/networth/category-mapping"
 import type { NetWorthDashboardData, IncomeSource, IncomeFrequency, Asset, AssetCategory, Liability, LiabilityCategory } from "@/lib/types/networth"
-import { startOfMonth, endOfMonth } from "date-fns"
+import { parseDateBound, monthDateBounds } from "@/lib/dates"
 
 // Helper: Get current month in YYYY-MM format
 function getCurrentMonth(): string {
@@ -31,7 +31,6 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url)
     const requestedUserId = searchParams.get("userId")
-    const householdIdParam = searchParams.get("householdId")
 
     if (!requestedUserId) {
       return NextResponse.json(
@@ -40,16 +39,9 @@ export async function GET(req: NextRequest) {
       )
     }
 
-    // 🚀 PERFORMANCE: Use householdId from query param if provided (skips duplicate lookup)
-    let householdId: string
-    if (householdIdParam) {
-      householdId = householdIdParam
-    } else {
-      // Fallback: Require authentication and get household ID
-      const result = await getHouseholdId()
-      if (result instanceof NextResponse) return result
-      householdId = result
-    }
+    const result = await getHouseholdId()
+    if (result instanceof NextResponse) return result
+    const householdId = result
 
     // Verify the userId belongs to the authenticated user's household
     const user = await prisma.user.findFirst({
@@ -75,10 +67,9 @@ export async function GET(req: NextRequest) {
       : getCurrentMonth()
 
     // Calculate month boundaries for expense queries
-    const [year, monthNum] = requestedMonth.split('-').map(Number)
-    const targetDate = new Date(year, monthNum - 1)
-    const monthStart = startOfMonth(targetDate)
-    const monthEnd = endOfMonth(targetDate)
+    const { startDate, endDate } = monthDateBounds(requestedMonth)
+    const monthStart = parseDateBound(startDate, "start")
+    const monthEnd = parseDateBound(endDate, "end")
 
     // 🚀 PERFORMANCE: Fetch ALL data in parallel
     const [

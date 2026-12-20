@@ -5,6 +5,7 @@ import { useUser } from "@clerk/nextjs"
 import { UserManagement } from "@/components/user-management"
 import { KeyboardShortcutsCard } from "@/components/keyboard-shortcuts-card"
 import { NotificationSettingsPreview } from "@/components/settings/notification-settings-preview"
+import { ImportTokenSettings } from "@/components/settings/import-token-settings"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/ui/page-header"
@@ -126,6 +127,8 @@ export function SettingsPageContent() {
 
       {/* User Management Section */}
       <UserManagement users={users} onRefresh={fetchUsers} />
+
+      <ImportTokenSettings />
 
       {/* Settings Grid - Keyboard Shortcuts & Notifications */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

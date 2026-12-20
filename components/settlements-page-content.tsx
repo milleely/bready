@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { SectionHeading } from "@/components/ui/section-heading"
 import { CheckCircle2 } from "lucide-react"
 import { toast } from "sonner"
+import { monthDateBounds } from "@/lib/dates"
 import { Skeleton } from "@/components/ui/skeleton"
 
 interface Settlement {
@@ -55,8 +56,7 @@ export function SettlementsPageContent({ month }: SettlementsPageContentProps) {
   const fetchSettlements = async () => {
     try {
       const [year, month] = selectedMonth.split("-").map(Number)
-      const startDate = new Date(year, month - 1, 1).toISOString().split("T")[0]
-      const endDate = new Date(year, month, 0).toISOString().split("T")[0]
+      const { startDate, endDate } = monthDateBounds(selectedMonth)
 
       const response = await fetch(
         `/api/settlements?startDate=${startDate}&endDate=${endDate}`

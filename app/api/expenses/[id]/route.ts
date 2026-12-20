@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { getHouseholdId } from '@/lib/auth'
-import { validateAmount } from '@/lib/utils'
+import { parseExpenseWrite } from '@/lib/expense-validation'
 
 export async function PUT(
   request: NextRequest,
@@ -14,6 +14,10 @@ export async function PUT(
 
     const { id } = await params
     const body = await request.json()
+    const parsed = parseExpenseWrite(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 })
+    }
 
     // Verify expense belongs to user's household
     const existingExpense = await prisma.expense.findFirst({
@@ -33,7 +37,7 @@ export async function PUT(
     // Verify the new userId belongs to the household
     const user = await prisma.user.findFirst({
       where: {
-        id: body.userId,
+        id: parsed.data.userId,
         householdId,
       },
     })
@@ -48,12 +52,12 @@ export async function PUT(
     const expense = await prisma.expense.update({
       where: { id },
       data: {
-        amount: validateAmount(body.amount),
-        category: body.category,
-        description: body.description,
-        date: new Date(body.date),
-        isShared: body.isShared,
-        userId: body.userId,
+        amount: parsed.data.amount,
+        category: parsed.data.category,
+        description: parsed.data.description,
+        date: parsed.data.date,
+        isShared: parsed.data.isShared,
+        userId: parsed.data.userId,
       },
       include: { user: true },
     })

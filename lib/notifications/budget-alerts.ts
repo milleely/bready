@@ -15,6 +15,7 @@ import { prisma } from "@/lib/db"
 import { sendNotification } from "@/lib/email/send-notification"
 import BudgetAlertEmail from "@/lib/email/templates/budget-alert"
 import type { Expense } from "@prisma/client"
+import { monthDateBounds, monthFromCalendarDate, parseDateBound } from "@/lib/dates"
 
 /**
  * Check if a newly created expense crosses any budget thresholds
@@ -26,8 +27,7 @@ import type { Expense } from "@prisma/client"
 export async function checkBudgetThreshold(expense: Expense): Promise<void> {
   try {
     // Extract month from expense date (format: "YYYY-MM") - needed for multiple queries
-    const expenseDate = new Date(expense.date)
-    const month = `${expenseDate.getFullYear()}-${String(expenseDate.getMonth() + 1).padStart(2, '0')}`
+    const month = monthFromCalendarDate(expense.date)
 
     // 🚀 PERFORMANCE: Run independent queries in parallel
     // User + Preferences + Previous Expenses all only need expense.userId
@@ -52,8 +52,8 @@ export async function checkBudgetThreshold(expense: Expense): Promise<void> {
           userId: expense.userId,
           category: expense.category,
           date: {
-            gte: new Date(`${month}-01`),
-            lt: new Date(expenseDate.getFullYear(), expenseDate.getMonth() + 1, 1),
+            gte: parseDateBound(monthDateBounds(month).startDate, 'start'),
+            lte: parseDateBound(monthDateBounds(month).endDate, 'end'),
           },
           id: {
             not: expense.id, // Exclude the current expense

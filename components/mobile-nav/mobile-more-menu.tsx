@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Settings, Scale, X } from "lucide-react"
+import { Settings, Scale, Upload, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface MoreMenuItem {
@@ -13,6 +13,12 @@ interface MoreMenuItem {
 }
 
 const moreMenuItems: MoreMenuItem[] = [
+  {
+    title: "Import",
+    href: "/import",
+    icon: Upload,
+    description: "Upload statements and screenshots",
+  },
   {
     title: "Settlements",
     href: "/settlements",

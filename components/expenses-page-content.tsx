@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState, lazy } from "react"
 import { EnhancedRecentExpenses } from "@/components/enhanced-recent-expenses"
+import { monthDateBounds } from "@/lib/dates"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/ui/page-header"
@@ -119,9 +120,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
   // 🚀 PERFORMANCE: Fetch stats only when month changes (stats don't depend on filters)
   const fetchStats = async () => {
     try {
-      const [year, month] = selectedMonth.split('-').map(Number)
-      const startDate = new Date(year, month - 1, 1).toISOString().split('T')[0]
-      const endDate = new Date(year, month, 0).toISOString().split('T')[0]
+      const { startDate, endDate } = monthDateBounds(selectedMonth)
 
       const statsRes = await fetch(`/api/stats?startDate=${startDate}&endDate=${endDate}`)
       const statsData = await statsRes.json()
@@ -138,9 +137,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
   // 🚀 PERFORMANCE: Only fetch expenses when month or filters change (150-200ms → 50-100ms per filter)
   const fetchData = async () => {
     try {
-      const [year, month] = selectedMonth.split('-').map(Number)
-      const startDate = new Date(year, month - 1, 1).toISOString().split('T')[0]
-      const endDate = new Date(year, month, 0).toISOString().split('T')[0]
+      const { startDate, endDate } = monthDateBounds(selectedMonth)
 
       // Build query with filters
       let query = `startDate=${startDate}&endDate=${endDate}`
