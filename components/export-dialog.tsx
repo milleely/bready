@@ -148,14 +148,14 @@ export function ExportDialog({ users }: ExportDialogProps) {
             variant="outline"
             onClick={() => setOpen(false)}
             disabled={exporting}
-            className="border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 hover:bg-amber-100 dark:hover:bg-amber-950/40 font-semibold"
+            className="border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 hover:bg-muted font-semibold"
           >
             Cancel
           </Button>
           <Button
             onClick={handleExport}
             disabled={exporting}
-            className="bg-amber-500 hover:bg-amber-600 text-white font-medium shadow-sm dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950"
+            className="font-medium"
           >
             {exporting ? (
               <>

@@ -1,558 +1,142 @@
 # Bready Design System
 
-**Version:** 1.0
-**Last Updated:** October 2025
-**Theme:** Golden Crust (Bread-inspired)
+**Version:** 2.0  
+**Last Updated:** December 2026  
+**Theme:** Calm Ledger
 
 ---
 
-## 🎨 Design Philosophy
+## Design philosophy
 
-Bready follows a warm, inviting design aesthetic inspired by freshly baked bread. The interface uses golden amber tones, rounded corners, and playful bread-themed elements to create a delightful expense tracking experience.
+Bready is a household finance tracker. The interface should feel like a modern personal-finance dashboard: quiet surfaces, sharp numbers, and a single restrained accent.
 
-### Core Principles
-1. **Warmth & Approachability** - Bread-themed colors and friendly UI
-2. **Clarity & Readability** - High contrast, clean typography
-3. **Consistency** - Unified design language across all components
-4. **Delight** - Subtle animations and playful touches
+### Core principles
 
----
-
-## 🎨 Color Palette
-
-### Primary Colors (Bread Theme)
-```css
-/* Golden Crust Gradient */
-Amber 50:   #fffbeb  /* Background base */
-Amber 100:  #fef3c7  /* Light accents */
-Amber 300:  #fcd34d  /* Borders */
-Amber 600:  #d97706  /* Primary actions */
-Amber 700:  #b45309  /* Primary hover */
-Amber 800:  #92400e  /* Dark text */
-Amber 900:  #78350f  /* Darkest text */
-
-Orange 50:  #fff7ed  /* Secondary background */
-Orange 500: #f97316  /* Secondary actions */
-Orange 600: #ea580c  /* Gradient mid-point */
-```
-
-### Functional Colors
-```css
-/* Status Colors */
-Success (Emerald): #10b981 → #059669  /* Settlements, shared expenses */
-Warning (Amber):   #f59e0b → #d97706  /* Personal expenses */
-Error (Red):       #ef4444 → #dc2626  /* Destructive actions */
-Info (Blue):       #3b82f6 → #2563eb  /* Informational */
-
-/* Emerald (Settlements & Shared) */
-Emerald 600: #10b981  /* Settlement buttons, shared badges */
-Emerald 700: #059669  /* Hover states */
-
-/* Neutrals */
-Gray 50:   #f9fafb  /* Lightest background */
-Gray 100:  #f3f4f6  /* Card backgrounds */
-Gray 600:  #4b5563  /* Secondary text */
-Gray 700:  #374151  /* Body text */
-Gray 900:  #111827  /* Headings */
-White:     #ffffff  /* Pure white */
-```
+1. **Scannability** — KPIs, ledgers, and statuses should be readable at a glance.
+2. **Calm surfaces** — Neutral light and dark canvases; no decorative gradients.
+3. **Tabular money** — Every currency figure uses `tabular-nums`.
+4. **One accent** — Teal is reserved for primary actions, active navigation, and links.
+5. **Status is semantic** — Amber means warning, rose means over budget, green means settled or on track.
 
 ---
 
-## 🔤 Typography
+## Color palette
 
-### Font Families
-```css
-/* System fonts for performance */
-font-sans: ui-sans-serif, system-ui, sans-serif
-font-mono: ui-monospace, 'JetBrains Mono', monospace
-```
+Tokens live in `app/globals.css`.
 
-### Type Scale
-```css
-/* Headings */
-h1: 2.25rem (36px) - Bold - Logo/Main title
-h2: 1.875rem (30px) - Semibold - Page sections
-h3: 1.5rem (24px) - Semibold - Card titles
-h4: 1.25rem (20px) - Semibold - Subsections
+### Light
 
-/* Body Text */
-Base: 1rem (16px) - Regular
-Small: 0.875rem (14px) - Regular - Secondary info
-XS: 0.75rem (12px) - Medium - Labels, metadata
-```
+| Token | Role |
+| --- | --- |
+| `--color-background` | Page canvas |
+| `--color-card` | Cards, sidebar, dialogs |
+| `--color-foreground` | Primary text |
+| `--color-muted-foreground` | Secondary text |
+| `--color-primary` | Teal accent and primary buttons |
+| `--color-border` | Hairline borders |
 
-### Font Weights
-- Regular: 400
-- Medium: 500
-- Semibold: 600
-- Bold: 700
+### Dark
+
+Dark mode uses the same token names with cooler charcoal surfaces and a brighter teal primary. Components should use `bg-card`, `bg-background`, `text-foreground`, and `border-border` rather than hardcoded `bg-white`.
+
+### Status
+
+- On track / success: emerald
+- Warning: amber
+- Over budget / destructive: rose
+- Neutral notice: muted
 
 ---
 
-## 🏗️ Layout & Spacing
+## Typography
 
-### Container
-```css
-max-width: 1280px (7xl)
-padding: 1rem (mobile), 1.5rem (tablet), 2rem (desktop)
-```
-
-### Spacing Scale
-```css
-1: 0.25rem (4px)
-2: 0.5rem (8px)
-3: 0.75rem (12px)
-4: 1rem (16px)
-6: 1.5rem (24px)
-8: 2rem (32px)
-12: 3rem (48px)
-```
-
-### Grid System
-- Mobile: 1 column
-- Tablet (md): 2 columns
-- Desktop (lg): 4 columns
+- UI font: Inter (`--font-sans`)
+- Page titles: semibold, tight tracking
+- Currency and counts: `tabular-nums`
+- Labels: 11px uppercase tracking for KPI captions
 
 ---
 
-## 🧩 Components
+## Layout
+
+### App shell
+
+- Desktop: 240px sidebar (64px collapsed) with primary **Add expense** and secondary **Import statement**
+- Desktop top bar: month selector on the left, Import + Add expense on the right
+- Mobile: sticky header with month bar, thumb-friendly bottom nav (`Home`, `Expenses`, `Import`, `Budgets`, `More`)
+
+### Page structure
+
+1. Page header with title, short description, and actions
+2. KPI or summary strip where the page is quantitative
+3. Primary working surface (ledger, checklist, charts, forms)
+4. Empty and error states with a clear next action
+
+### Spacing and radius
+
+- Page padding: 16px mobile, 24–32px desktop
+- Cards: `rounded-xl`, 1px border, light shadow
+- Controls: 36px default height; 44px+ tap targets on mobile import and month controls
+
+---
+
+## Components
 
 ### Buttons
 
-#### Primary Button (Amber)
-```jsx
-className="bg-gradient-to-r from-amber-600 via-orange-500 to-amber-700
-  hover:from-amber-700 hover:via-orange-600 hover:to-amber-800
-  text-white font-semibold shadow-lg
-  transform hover:scale-105 transition-all duration-200"
-```
+Use the shared `Button` variants. Do not add gradient fills.
 
-**Usage:** Main actions (Add Expense, Set Budget, Add User)
+- Primary: `Add expense`, `Save`, `Parse statement`
+- Outline: `Import statement`, secondary actions
+- Ghost: table actions, month navigation
 
-#### Secondary Button
-```jsx
-className="border-amber-400 text-amber-800 hover:bg-amber-100"
-```
+### KPI cards
 
-**Usage:** Less prominent actions (Cancel, Today)
+Use `StatCard` for dashboard totals. Values are tabular and compact.
 
-#### Icon Button
-```jsx
-className="h-7 w-7 hover:bg-amber-100"
-```
+### Tables
 
-**Usage:** Navigation controls, calendar toggle
+Expense ledgers should be dense, with right-aligned amounts, import/uncategorized badges, and a sticky month-total bar.
 
-### Cards
+### Charts
 
-#### Standard Card
-```jsx
-<Card className="bg-gradient-to-br from-amber-100 to-orange-100
-  border-0 shadow-md">
-```
+Recharts series use `--chart-1` through `--chart-5`. Keep fills quiet and tooltips on card surfaces.
 
-**Usage:** Budget tracker, user management, charts, settlements
+### Empty and error states
 
-#### Glassmorphic Card (Inner Elements)
-```jsx
-<div className="bg-white/60 backdrop-blur-sm border-2
-  border-golden-crust-primary/40 rounded-lg p-4
-  hover:shadow-md transition-shadow">
-```
-
-**Usage:** Settlement items, user management items, nested content cards
-**Features:** Semi-transparent white background, blur effect, subtle borders
-
-#### Elevated Card (Budget Progress Items)
-```jsx
-<div className="bg-white rounded-xl p-4 shadow-md border border-gray-100">
-```
-
-**Usage:** Individual budget items, standalone content cards
-
-#### Metrics Card
-```jsx
-<Card style={{
-  background: 'linear-gradient(135deg, #e3c462 0%, #fdf885 100%)'
-}} className="border-0 shadow-md hover:shadow-xl hover:-translate-y-1">
-```
-
-**Usage:** Total spent, shared expenses, active users, avg per person
-
-### Progress Bars
-
-```jsx
-/* Container */
-<div className="h-6 bg-gray-100 rounded-full overflow-hidden">
-  /* Fill */
-  <div className="h-full transition-all duration-500 rounded-full"
-    style={{
-      width: `${percentage}%`,
-      backgroundColor: categoryColor
-    }}
-  />
-</div>
-```
-
-**States:**
-- On Track: Category color
-- Over Budget: Red (#ef4444)
-
-### Icons
-
-#### Category Icons
-```javascript
-{
-  groceries: '🥖',
-  utilities: '⚡',
-  subscriptions: '📱',
-  dining: '🍽️',
-  transportation: '🚗',
-  entertainment: '🎬',
-  other: '📦'
-}
-```
-
-#### UI Icons (Lucide React)
-- Croissant: Budget/dough theme
-- Wallet: Loading state
-- Calendar: Date selection
-- ChevronLeft/Right: Navigation
-- Info: Tooltips
+Use `EmptyState` with a next action. Import parse failures and empty files should explain what to try next.
 
 ---
 
-## 🎭 Interactions & Animations
+## Monthly close
 
-### Hover States
-```css
-/* Buttons */
-transform: scale(1.05)
-transition: all 200ms
+The dashboard checklist is grounded in live month data:
 
-/* Cards */
-transform: translateY(-4px)
-box-shadow: xl
-transition: all 300ms
-
-/* Progress Bars */
-transition: width 500ms ease-out
-```
-
-### Loading State
-```jsx
-<Wallet className="h-12 w-12 animate-pulse" />
-```
-
-### Modal/Dialog Overlays
-```css
-backdrop: rgba(0, 0, 0, 0.5)
-animation: fadeIn 200ms
-```
+1. Import statements or screenshots
+2. Review uncategorized or duplicate rows
+3. Check budgets and settlements
 
 ---
 
-## 📱 Responsive Breakpoints
+## Accessibility
 
-```css
-sm: 640px   /* Mobile landscape */
-md: 768px   /* Tablet */
-lg: 1024px  /* Desktop */
-xl: 1280px  /* Large desktop */
-2xl: 1536px /* Extra large */
-```
-
-### Responsive Patterns
-- **Metrics Cards:** 1 col (mobile) → 2 cols (md) → 4 cols (lg)
-- **Budget Items:** Stack vertically on all sizes
-- **Header:** Logo + Title | Controls (stack on mobile)
+- Visible focus rings using `--color-ring`
+- Keyboard shortcuts remain available from Settings
+- Status is never communicated by color alone
+- Mobile nav targets are at least 52px tall
 
 ---
 
-## 🎯 Component Specifications
+## Do / don't
 
-### Header
-```jsx
-<div className="flex items-start gap-3">
-  <BreadyLogo size={56} />
-  <div>
-    <h1>Bready</h1>
-    <p className="text-sm">Track your dough</p>
-  </div>
-</div>
-```
+**Do**
 
-### Month Selector
-- Width: Auto-sized with 140px center display
-- Padding: px-2 py-1.5
-- Gap: 1 (4px between elements)
-- Border: 2px amber-300
+- Use design tokens and shared primitives
+- Keep amber for warnings only
+- Preserve existing APIs, auth, and import behavior
 
-### Hover Cards (Tooltips)
-```jsx
-<HoverCardContent
-  className="w-80 bg-white border-gray-200 shadow-xl z-[100]"
-  side="bottom"
-  sideOffset={8}
->
-```
+**Don't**
 
-### Calendar Picker (Month/Year)
-- Grid: 3 columns for months
-- Selected: Amber background, white text
-- Current month: Amber ring
-- Year navigation: Up/down arrows
-- Popover alignment: Centered under trigger
-
-### Settlement Card
-```jsx
-/* 3-column grid layout for perfect centering */
-<div className="grid grid-cols-3 items-center gap-4">
-  {/* Column 1: From User (left) */}
-  <div className="flex items-center gap-3 flex-1">
-    <Avatar /> <UserInfo />
-  </div>
-
-  {/* Column 2: Amount + Arrow (centered) */}
-  <div className="flex items-center justify-center gap-3">
-    <Amount /> <Arrow />
-  </div>
-
-  {/* Column 3: To User + Button (right) */}
-  <div className="flex items-center gap-4 flex-1">
-    <UserInfo /> <Avatar /> <Button />
-  </div>
-</div>
-```
-
-**Layout Features:**
-- 3-column grid ensures true centering of amount/arrow
-- Equal-width columns (1fr) for symmetrical balance
-- Amount column uses `justify-center` for perfect alignment
-- Button included in right column for proper spacing consideration
-
-**Button Styling:**
-```jsx
-<Button className="bg-emerald-600 hover:bg-emerald-700
-  text-white font-semibold shadow-md flex-shrink-0">
-  <Check className="h-4 w-4 mr-1" />
-  Mark as Paid
-</Button>
-```
-
-### User Management Card
-```jsx
-/* Updated glassmorphic style matching Settlement card */
-<div className="bg-white/60 backdrop-blur-sm border-2
-  border-golden-crust-primary/40 rounded-lg p-4
-  hover:shadow-md transition-shadow">
-
-  <div className="flex items-center justify-between gap-4">
-    {/* Left: Avatar + Info */}
-    <div className="flex items-center gap-3 flex-1">
-      <Avatar className="shadow-md" />
-      <UserInfo />
-    </div>
-
-    {/* Right: Ghost Buttons */}
-    <div className="flex gap-2 flex-shrink-0">
-      <Button variant="ghost" className="h-8 w-8
-        hover:bg-amber-100 text-golden-crust-dark">
-        <Edit />
-      </Button>
-      <Button variant="ghost" className="h-8 w-8
-        hover:bg-red-100 text-red-600">
-        <Trash2 />
-      </Button>
-    </div>
-  </div>
-</div>
-```
-
-**Features:**
-- Ghost buttons reduce visual clutter
-- Contextual hover colors (amber for edit, red for delete)
-- Buttons right-aligned for consistency
-- Content truncation with `flex-1 min-w-0`
-
-### Data Tables (Recent Expenses)
-```jsx
-/* Sortable Headers - Zero Padding Pattern */
-<Button variant="ghost"
-  className="h-auto p-0 hover:bg-transparent font-medium">
-  Column Name
-  <ArrowUpDown className="ml-2 h-4 w-4" />
-</Button>
-```
-
-**Header Alignment:** All columns use button headers with `p-0` for consistent alignment with cell content
-
-**Badge Colors (Type Column):**
-```jsx
-/* Personal Expenses */
-<Badge className="bg-amber-600 hover:bg-amber-700">
-  Personal
-</Badge>
-
-/* Shared Expenses */
-<Badge className="bg-emerald-600 hover:bg-emerald-700">
-  Shared
-</Badge>
-```
-
-**Color Consistency:** Matches Spending Per Person card indicators
-
-**Actions Menu:**
-- Edit expense (pencil icon)
-- Delete expense (trash icon, red destructive styling)
-- Removed: "Copy expense ID" for cleaner UX
-
----
-
-## 🍞 Brand Elements
-
-### Logo (BreadyLogo)
-- Size: 56px (header), 48px (default)
-- Style: SVG with golden gradient bread loaf
-- Features: Scoring marks, steam wisps, glossy highlight
-- Animation: Scale on hover (1.1x)
-
-### Tagline
-"Track your dough"
-
-### Voice & Tone
-- Friendly and approachable
-- Playful bread/baking puns
-- Clear and helpful
-- Encouraging but not pushy
-
----
-
-## ♿ Accessibility
-
-### Contrast Ratios
-- Headings: 4.5:1 minimum (WCAG AA)
-- Body text: 4.5:1 minimum
-- Interactive elements: 3:1 minimum
-- Hover cards: White background for maximum contrast
-
-### Interactive Elements
-- All buttons have aria-labels
-- Focus states visible (ring-2 ring-amber-400)
-- Keyboard navigation supported
-- Screen reader friendly
-
-### Color Usage
-- Never rely on color alone
-- Use icons + text for status
-- Provide alternative indicators (rings, borders)
-
----
-
-## 🎨 Shadows & Depth
-
-### Elevation Scale
-```css
-sm: 0 1px 2px rgba(0, 0, 0, 0.05)
-md: 0 4px 6px rgba(0, 0, 0, 0.1)
-lg: 0 10px 15px rgba(0, 0, 0, 0.1)
-xl: 0 20px 25px rgba(0, 0, 0, 0.15)
-```
-
-### Usage
-- Cards: shadow-md
-- Buttons: shadow-lg
-- Hover cards: shadow-xl
-- Month selector: shadow-sm
-
----
-
-## 📏 Border Radius
-
-```css
-sm: 0.125rem (2px)
-DEFAULT: 0.25rem (4px)
-md: 0.375rem (6px)
-lg: 0.5rem (8px)
-xl: 0.75rem (12px)
-full: 9999px (circles)
-```
-
-### Usage
-- Buttons: rounded-lg
-- Cards: rounded-xl
-- Progress bars: rounded-full
-- Inputs: rounded-md
-
----
-
-## 🔄 State Management
-
-### Button States
-1. **Default:** Gradient background
-2. **Hover:** Darker gradient + scale
-3. **Active:** Slightly darker
-4. **Disabled:** Opacity 50%, pointer-events-none
-
-### Card States
-1. **Default:** Subtle shadow
-2. **Hover:** Larger shadow + translate up
-3. **Active:** No special state
-4. **Loading:** Pulse animation
-
----
-
-## 📋 Usage Guidelines
-
-### DO ✅
-- Use bread/baking themed icons where appropriate
-- Maintain warm color palette throughout
-- Provide clear visual feedback for interactions
-- Use consistent spacing and sizing
-- Keep text readable with high contrast
-
-### DON'T ❌
-- Mix cold colors (blues, purples) unless for data visualization
-- Use harsh shadows or borders
-- Over-animate (keep it subtle)
-- Sacrifice readability for aesthetics
-- Break the bread theme without good reason
-
----
-
-## 🔮 Future Considerations
-
-### Potential Additions
-- Dark mode variant with toasted bread theme
-- Additional bread-themed illustrations
-- Animated bread loading states
-- Seasonal themes (holiday bread, sourdough, etc.)
-- More category icons in bread style
-
-### Scalability
-- Color system supports theme variants
-- Component library ready for expansion
-- Typography scale can accommodate new content
-- Layout grid flexible for new features
-
----
-
-## 📚 References
-
-**Color Tools:**
-- [Adobe Color](https://color.adobe.com) for palette generation
-- [Contrast Checker](https://webaim.org/resources/contrastchecker/)
-
-**Icon Libraries:**
-- Lucide React (primary)
-- Emoji for categories
-
-**Inspiration:**
-- Warm, artisanal bakery aesthetics
-- Modern financial apps (for clarity)
-- Playful SaaS interfaces (for delight)
-
----
-
-*This design system ensures consistency across all Bready interfaces and provides a foundation for future development. All new features should align with these guidelines.*
+- Reintroduce Golden Crust gradients or toast textures
+- Hardcode light-only `bg-white` fills
+- Surface deactivated recurring-expense creation UI

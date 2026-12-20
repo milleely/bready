@@ -44,12 +44,12 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Coming Soon Banner */}
-        <div className="bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 p-4 rounded-md">
+        <div className="bg-muted border-l-4 border-primary p-4 rounded-md">
           <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-semibold text-amber-900">Coming Soon</p>
-              <p className="text-sm text-amber-800 mt-1">
+              <p className="font-semibold text-foreground">Coming Soon</p>
+              <p className="text-sm text-muted-foreground mt-1">
                 This is a preview of the notification settings interface.
               </p>
             </div>
@@ -75,14 +75,14 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="max-w-xs w-full justify-between bg-white hover:bg-stone-50 dark:bg-stone-950/50 dark:hover:bg-stone-800"
+                    className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                     disabled
                   >
                     <div className="flex gap-1 flex-wrap">
                       {selectedThresholds.map(threshold => (
                         <Badge
                           key={threshold}
-                          className="bg-amber-100 text-amber-800 border-amber-200"
+                          className="bg-muted text-foreground border-border"
                         >
                           {threshold}%
                         </Badge>
@@ -118,14 +118,14 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="max-w-xs w-full justify-between bg-white hover:bg-stone-50 dark:bg-stone-950/50 dark:hover:bg-stone-800"
+                    className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                     disabled
                   >
                     <div className="flex gap-1 flex-wrap">
                       {selectedSettlementDays.map(day => (
                         <Badge
                           key={day}
-                          className="bg-amber-100 text-amber-800 border-amber-200"
+                          className="bg-muted text-foreground border-border"
                         >
                           {day === 'first' ? 'First day' : 'Last day'}
                         </Badge>
@@ -161,14 +161,14 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="max-w-xs w-full justify-between bg-white hover:bg-stone-50 dark:bg-stone-950/50 dark:hover:bg-stone-800"
+                    className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                     disabled
                   >
                     <div className="flex gap-1 flex-wrap">
                       {selectedRecurringDays.map(day => (
                         <Badge
                           key={day}
-                          className="bg-amber-100 text-amber-800 border-amber-200"
+                          className="bg-muted text-foreground border-border"
                         >
                           {day} {day === '1' ? 'day' : 'days'}
                         </Badge>
@@ -192,7 +192,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
               id="email-enabled"
               checked={true}
               disabled
-              className="h-5 w-5 data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
+              className="h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
             />
             <div className="flex-1">
               <Label htmlFor="email-enabled" className="text-base font-medium">
@@ -209,7 +209,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
         <div className="flex justify-end pt-4">
           <Button
             disabled
-            className="bg-amber-600 hover:bg-amber-700 text-white opacity-50 cursor-not-allowed"
+            className="opacity-50 cursor-not-allowed"
           >
             Save Settings
           </Button>

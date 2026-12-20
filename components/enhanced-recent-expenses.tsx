@@ -28,6 +28,7 @@ interface Expense {
   isShared: boolean
   userId: string
   recurringExpenseId?: string | null
+  importId?: string | null
   user: {
     id: string
     name: string
@@ -42,15 +43,12 @@ interface EnhancedRecentExpensesProps {
   onEdit?: (expense: Expense) => void
   onDelete?: (id: string) => void
   onDeleteRecurring?: (recurringId: string, fromDate: Date | string) => void
-  // Filter props
   selectedUser: string | null
   setSelectedUser: (id: string | null) => void
   selectedCategory: string | null
   setSelectedCategory: (category: string | null) => void
   selectedType: 'all' | 'shared' | 'personal'
   setSelectedType: (type: 'all' | 'shared' | 'personal') => void
-  selectedRecurring: 'all' | 'recurring' | 'one-time'
-  setSelectedRecurring: (type: 'all' | 'recurring' | 'one-time') => void
   minAmount: number | null
   setMinAmount: (amount: number | null) => void
   maxAmount: number | null
@@ -72,8 +70,6 @@ export function EnhancedRecentExpenses({
   setSelectedCategory,
   selectedType,
   setSelectedType,
-  selectedRecurring,
-  setSelectedRecurring,
   minAmount,
   setMinAmount,
   maxAmount,
@@ -85,35 +81,33 @@ export function EnhancedRecentExpenses({
   const [showFilters, setShowFilters] = useState(false)
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle className="text-stone-900 dark:text-stone-100">Recent Expenses</CardTitle>
-          <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">Latest transactions from your household</p>
+          <CardTitle className="text-sm font-semibold">Ledger</CardTitle>
+          <p className="mt-1 text-sm text-muted-foreground">Search, filter, and export this month</p>
         </div>
         <ExportDialog users={users} />
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Filter controls section */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setShowFilters(!showFilters)}
-              className="bg-card border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-amber-950/40"
             >
-              <Filter className="h-4 w-4 mr-2" />
+              <Filter className="mr-2 h-4 w-4" />
               Filters
               {activeFilterCount > 0 && (
-                <Badge variant="secondary" className="ml-2 bg-orange-500 text-white">
+                <Badge variant="secondary" className="ml-2">
                   {activeFilterCount}
                 </Badge>
               )}
               {showFilters ? (
-                <ChevronUp className="h-4 w-4 ml-2" />
+                <ChevronUp className="ml-2 h-4 w-4" />
               ) : (
-                <ChevronDown className="h-4 w-4 ml-2" />
+                <ChevronDown className="ml-2 h-4 w-4" />
               )}
             </Button>
             {activeFilterCount > 0 && (
@@ -121,39 +115,32 @@ export function EnhancedRecentExpenses({
                 variant="ghost"
                 size="sm"
                 onClick={onClearAllFilters}
-                className="text-xs hover:bg-orange-200"
+                className="text-xs"
               >
-                <X className="h-4 w-4 mr-1" />
-                Clear All
+                <X className="mr-1 h-4 w-4" />
+                Clear all
               </Button>
             )}
           </div>
 
-          {/* Collapsible filter grid */}
           {showFilters && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4 bg-white/50 rounded-lg border border-stone-200 dark:border-stone-800">
-              {/* User Filter */}
+            <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/40 p-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-2">
-                <Label htmlFor="filter-user" className="text-stone-900 dark:text-stone-100 font-semibold text-sm">
-                  User
-                </Label>
+                <Label htmlFor="filter-user" className="text-sm font-medium">Member</Label>
                 <Select
                   value={selectedUser || "all"}
                   onValueChange={(value) => setSelectedUser(value === "all" ? null : value)}
                 >
-                  <SelectTrigger
-                    id="filter-user"
-                    className="h-9"
-                  >
+                  <SelectTrigger id="filter-user" className="h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Users</SelectItem>
+                    <SelectItem value="all">All members</SelectItem>
                     {users.map((user) => (
                       <SelectItem key={user.id} value={user.id}>
                         <div className="flex items-center gap-2">
                           <div
-                            className="w-3 h-3 rounded-full"
+                            className="h-3 w-3 rounded-full"
                             style={{ backgroundColor: user.color }}
                           />
                           {user.name}
@@ -164,29 +151,23 @@ export function EnhancedRecentExpenses({
                 </Select>
               </div>
 
-              {/* Category Filter */}
               <div className="space-y-2">
-                <Label htmlFor="filter-category" className="text-stone-900 dark:text-stone-100 font-semibold text-sm">
-                  Category
-                </Label>
+                <Label htmlFor="filter-category" className="text-sm font-medium">Category</Label>
                 <Select
                   value={selectedCategory || "all"}
                   onValueChange={(value) => setSelectedCategory(value === "all" ? null : value)}
                 >
-                  <SelectTrigger
-                    id="filter-category"
-                    className="h-9"
-                  >
+                  <SelectTrigger id="filter-category" className="h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="max-h-[280px]">
-                    <SelectItem value="all">All Categories</SelectItem>
+                    <SelectItem value="all">All categories</SelectItem>
                     {categories.map((cat) => (
                       <SelectItem key={cat.value} value={cat.value}>
                         <div className="flex items-center gap-2">
                           <span className="text-base">{cat.icon}</span>
                           <div
-                            className="w-3 h-3 rounded-full"
+                            className="h-3 w-3 rounded-full"
                             style={{ backgroundColor: cat.color }}
                           />
                           {cat.label}
@@ -197,57 +178,25 @@ export function EnhancedRecentExpenses({
                 </Select>
               </div>
 
-              {/* Expense Type Filter */}
               <div className="space-y-2">
-                <Label htmlFor="filter-type" className="text-stone-900 dark:text-stone-100 font-semibold text-sm">
-                  Type
-                </Label>
+                <Label htmlFor="filter-type" className="text-sm font-medium">Type</Label>
                 <Select
                   value={selectedType}
                   onValueChange={(value) => setSelectedType(value as 'all' | 'shared' | 'personal')}
                 >
-                  <SelectTrigger
-                    id="filter-type"
-                    className="h-9"
-                  >
+                  <SelectTrigger id="filter-type" className="h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Expenses</SelectItem>
-                    <SelectItem value="shared">Shared Only</SelectItem>
-                    <SelectItem value="personal">Personal Only</SelectItem>
+                    <SelectItem value="all">All expenses</SelectItem>
+                    <SelectItem value="shared">Shared only</SelectItem>
+                    <SelectItem value="personal">Personal only</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
-              {/* Recurring Filter */}
               <div className="space-y-2">
-                <Label htmlFor="filter-recurring" className="text-stone-900 dark:text-stone-100 font-semibold text-sm">
-                  Recurring
-                </Label>
-                <Select
-                  value={selectedRecurring}
-                  onValueChange={(value) => setSelectedRecurring(value as 'all' | 'recurring' | 'one-time')}
-                >
-                  <SelectTrigger
-                    id="filter-recurring"
-                    className="h-9"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Expenses</SelectItem>
-                    <SelectItem value="recurring">Recurring Only</SelectItem>
-                    <SelectItem value="one-time">One-time Only</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Min Amount Filter */}
-              <div className="space-y-2">
-                <Label htmlFor="filter-min" className="text-stone-900 dark:text-stone-100 font-semibold text-sm">
-                  Min Amount
-                </Label>
+                <Label htmlFor="filter-min" className="text-sm font-medium">Min amount</Label>
                 <Input
                   id="filter-min"
                   type="number"
@@ -260,11 +209,8 @@ export function EnhancedRecentExpenses({
                 />
               </div>
 
-              {/* Max Amount Filter */}
               <div className="space-y-2">
-                <Label htmlFor="filter-max" className="text-stone-900 dark:text-stone-100 font-semibold text-sm">
-                  Max Amount
-                </Label>
+                <Label htmlFor="filter-max" className="text-sm font-medium">Max amount</Label>
                 <Input
                   id="filter-max"
                   type="number"
@@ -280,7 +226,6 @@ export function EnhancedRecentExpenses({
           )}
         </div>
 
-        {/* Expense table */}
         <ExpenseDataTable
           expenses={expenses}
           onEdit={onEdit}

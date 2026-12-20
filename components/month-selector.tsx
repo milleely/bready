@@ -10,41 +10,32 @@ import {
 } from "@/components/ui/popover"
 
 interface MonthSelectorProps {
-  selectedMonth: string // Format: YYYY-MM
+  selectedMonth: string
   onMonthChange: (month: string) => void
 }
 
 export function MonthSelector({ selectedMonth, onMonthChange }: MonthSelectorProps) {
   const [calendarOpen, setCalendarOpen] = useState(false)
 
-  // Parse the current month
   const [year, month] = selectedMonth.split('-').map(Number)
   const [pickerYear, setPickerYear] = useState(year)
   const date = new Date(year, month - 1)
 
-  // Format for display
   const displayMonth = date.toLocaleDateString('en-US', {
     month: 'long',
     year: 'numeric'
   })
 
-  // Navigation functions
   const goToPrevMonth = () => {
-    const newDate = new Date(year, month - 2) // month - 2 because month is 1-indexed and we want previous
+    const newDate = new Date(year, month - 2)
     const newMonth = `${newDate.getFullYear()}-${String(newDate.getMonth() + 1).padStart(2, '0')}`
     onMonthChange(newMonth)
   }
 
   const goToNextMonth = () => {
-    const newDate = new Date(year, month) // month gives us next month (since 0-indexed + 1)
+    const newDate = new Date(year, month)
     const newMonth = `${newDate.getFullYear()}-${String(newDate.getMonth() + 1).padStart(2, '0')}`
     onMonthChange(newMonth)
-  }
-
-  const goToCurrentMonth = () => {
-    const today = new Date()
-    const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
-    onMonthChange(currentMonth)
   }
 
   const handleMonthSelect = (monthIndex: number, yearValue: number) => {
@@ -53,18 +44,25 @@ export function MonthSelector({ selectedMonth, onMonthChange }: MonthSelectorPro
     setCalendarOpen(false)
   }
 
-  // Month names for the picker
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
   ]
 
-  // Check if we're viewing current month
   const today = new Date()
-  const isCurrentMonth = year === today.getFullYear() && month === today.getMonth() + 1
 
   return (
-    <div className="flex items-center gap-1 rounded-lg px-2 py-1.5 border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <div className="flex items-center gap-0.5 rounded-lg border border-border bg-card px-1 py-0.5">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8"
+        onClick={goToPrevMonth}
+        aria-label="Previous month"
+      >
+        <ChevronLeft className="h-4 w-4" />
+      </Button>
+
       <Popover open={calendarOpen} onOpenChange={(open) => {
         setCalendarOpen(open)
         if (open) {
@@ -74,18 +72,17 @@ export function MonthSelector({ selectedMonth, onMonthChange }: MonthSelectorPro
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            size="icon"
-            className="h-10 w-10 hover:bg-amber-100 dark:hover:bg-amber-950/40"
+            className="h-8 min-w-[148px] gap-2 px-2 font-medium"
             aria-label="Open calendar"
           >
-            <CalendarIcon className="h-5 w-5 text-amber-700 dark:text-amber-400 cursor-pointer" />
+            <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm tabular-nums">{displayMonth}</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-80 p-4" align="center">
           <div className="space-y-4">
-            {/* Year selector */}
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-stone-700 dark:text-stone-300">Year</span>
+              <span className="text-sm font-semibold text-foreground">Year</span>
               <div className="flex items-center gap-2">
                 <Button
                   variant="outline"
@@ -96,7 +93,7 @@ export function MonthSelector({ selectedMonth, onMonthChange }: MonthSelectorPro
                 >
                   <ChevronDown className="h-4 w-4" />
                 </Button>
-                <span className="text-lg font-semibold tabular-nums text-stone-900 dark:text-stone-100 min-w-[60px] text-center">
+                <span className="min-w-[60px] text-center text-lg font-semibold tabular-nums text-foreground">
                   {pickerYear}
                 </span>
                 <Button
@@ -111,10 +108,9 @@ export function MonthSelector({ selectedMonth, onMonthChange }: MonthSelectorPro
               </div>
             </div>
 
-            {/* Month grid */}
             <div>
-              <span className="text-sm font-semibold text-stone-700 dark:text-stone-300">Month</span>
-              <div className="grid grid-cols-3 gap-2 mt-2">
+              <span className="text-sm font-semibold text-foreground">Month</span>
+              <div className="mt-2 grid grid-cols-3 gap-2">
                 {monthNames.map((monthName, index) => {
                   const isSelected = index === month - 1 && pickerYear === year
                   const isCurrent = index === today.getMonth() && pickerYear === today.getFullYear()
@@ -124,13 +120,7 @@ export function MonthSelector({ selectedMonth, onMonthChange }: MonthSelectorPro
                       key={monthName}
                       variant={isSelected ? "default" : "outline"}
                       size="sm"
-                      className={`
-                        ${isSelected
-                          ? 'bg-amber-500 hover:bg-amber-600 text-white font-medium dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950'
-                          : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
-                        }
-                        ${isCurrent && !isSelected ? 'ring-2 ring-amber-500' : ''}
-                      `}
+                      className={isCurrent && !isSelected ? "ring-2 ring-ring" : undefined}
                       onClick={() => handleMonthSelect(index, pickerYear)}
                     >
                       {monthName.slice(0, 3)}
@@ -140,18 +130,16 @@ export function MonthSelector({ selectedMonth, onMonthChange }: MonthSelectorPro
               </div>
             </div>
 
-            {/* Quick actions */}
-            <div className="flex justify-between pt-2 border-t border-stone-200 dark:border-stone-800">
+            <div className="flex justify-between border-t border-border pt-2">
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-amber-700 dark:text-amber-400 hover:bg-stone-100 dark:hover:bg-stone-800"
                 onClick={() => {
                   const now = new Date()
                   handleMonthSelect(now.getMonth(), now.getFullYear())
                 }}
               >
-                Current Month
+                Current month
               </Button>
             </div>
           </div>
@@ -161,27 +149,11 @@ export function MonthSelector({ selectedMonth, onMonthChange }: MonthSelectorPro
       <Button
         variant="ghost"
         size="icon"
-        className="h-10 w-10 hover:bg-stone-100 dark:hover:bg-stone-800"
-        onClick={goToPrevMonth}
-        aria-label="Previous month"
-      >
-        <ChevronLeft className="h-5 w-5 text-amber-700 dark:text-amber-400" />
-      </Button>
-
-      <div className="w-[140px] text-center">
-        <span className="text-sm font-semibold tabular-nums text-stone-900 dark:text-stone-100">
-          {displayMonth}
-        </span>
-      </div>
-
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-10 w-10 hover:bg-stone-100 dark:hover:bg-stone-800"
+        className="h-8 w-8"
         onClick={goToNextMonth}
         aria-label="Next month"
       >
-        <ChevronRight className="h-5 w-5 text-amber-700 dark:text-amber-400" />
+        <ChevronRight className="h-4 w-4" />
       </Button>
     </div>
   )

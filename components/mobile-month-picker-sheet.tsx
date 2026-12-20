@@ -13,7 +13,7 @@ import {
 interface MobileMonthPickerSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  selectedMonth: string // Format: YYYY-MM
+  selectedMonth: string
   onMonthChange: (month: string) => void
 }
 
@@ -32,7 +32,6 @@ export function MobileMonthPickerSheet({
   const [pickerYear, setPickerYear] = useState(year)
   const today = new Date()
 
-  // Reset picker year when sheet opens
   useEffect(() => {
     if (open) {
       setPickerYear(year)
@@ -51,40 +50,38 @@ export function MobileMonthPickerSheet({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="bg-white">
-        <DrawerHeader className="border-b border-amber-100 pb-4">
-          <DrawerTitle className="text-lg font-semibold text-amber-900">
-            Select Month
+      <DrawerContent className="bg-card">
+        <DrawerHeader className="border-b border-border pb-4">
+          <DrawerTitle className="text-lg font-semibold text-foreground">
+            Select month
           </DrawerTitle>
         </DrawerHeader>
 
-        <div className="p-4 space-y-6">
-          {/* Year Selector */}
+        <div className="space-y-6 p-4">
           <div className="flex items-center justify-center gap-4">
             <Button
               variant="outline"
               size="icon"
-              className="h-12 w-12 border-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 active:bg-amber-100 dark:active:bg-amber-950/40 touch-manipulation"
+              className="h-12 w-12 touch-manipulation"
               onClick={() => setPickerYear(pickerYear - 1)}
               aria-label="Previous year"
             >
-              <ChevronDown className="h-6 w-6 text-amber-700" />
+              <ChevronDown className="h-6 w-6" />
             </Button>
-            <span className="text-2xl font-bold text-amber-900 min-w-[80px] text-center">
+            <span className="min-w-[80px] text-center text-2xl font-semibold tabular-nums text-foreground">
               {pickerYear}
             </span>
             <Button
               variant="outline"
               size="icon"
-              className="h-12 w-12 border-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 active:bg-amber-100 dark:active:bg-amber-950/40 touch-manipulation"
+              className="h-12 w-12 touch-manipulation"
               onClick={() => setPickerYear(pickerYear + 1)}
               aria-label="Next year"
             >
-              <ChevronUp className="h-6 w-6 text-amber-700" />
+              <ChevronUp className="h-6 w-6" />
             </Button>
           </div>
 
-          {/* Month Grid - 3x4 with touch-friendly 48px+ cells */}
           <div className="grid grid-cols-3 gap-3">
             {monthNames.map((monthName, index) => {
               const isSelected = index === month - 1 && pickerYear === year
@@ -94,14 +91,9 @@ export function MobileMonthPickerSheet({
                 <Button
                   key={monthName}
                   variant={isSelected ? "default" : "outline"}
-                  className={`
-                    h-14 text-base font-medium touch-manipulation
-                    ${isSelected
-                      ? 'bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white'
-                      : 'border-amber-200 hover:bg-amber-50 dark:hover:bg-amber-950/40 active:bg-amber-100 dark:active:bg-amber-950/40 text-stone-700'
-                    }
-                    ${isCurrent && !isSelected ? 'ring-2 ring-amber-400 ring-offset-1' : ''}
-                  `}
+                  className={`h-14 text-base font-medium touch-manipulation ${
+                    isCurrent && !isSelected ? "ring-2 ring-ring ring-offset-1" : ""
+                  }`}
                   onClick={() => handleMonthSelect(index)}
                   aria-label={`${monthName} ${pickerYear}${isSelected ? ', currently selected' : ''}${isCurrent ? ', current month' : ''}`}
                 >
@@ -111,14 +103,13 @@ export function MobileMonthPickerSheet({
             })}
           </div>
 
-          {/* Quick Actions */}
-          <div className="pt-2 border-t border-amber-100">
+          <div className="border-t border-border pt-2">
             <Button
               variant="ghost"
-              className="w-full h-12 text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 active:bg-amber-100 dark:active:bg-amber-950/40 font-medium touch-manipulation"
+              className="h-12 w-full font-medium touch-manipulation"
               onClick={goToCurrentMonth}
             >
-              Go to Current Month
+              Go to current month
             </Button>
           </div>
         </div>

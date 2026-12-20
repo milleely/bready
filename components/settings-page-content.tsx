@@ -118,7 +118,7 @@ export function SettingsPageContent() {
         title="Settings"
         description="Your household, your rules."
         actions={
-          <Badge variant="outline" className="bg-amber-50 border-amber-300 text-amber-800 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-300">
+          <Badge variant="outline">
             {users.length} / 4 members
           </Badge>
         }

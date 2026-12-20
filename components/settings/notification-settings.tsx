@@ -156,7 +156,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
           <CardDescription className="mt-1.5">Manage how you receive updates about your finances</CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </CardContent>
       </Card>
     )
@@ -199,7 +199,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="max-w-xs w-full justify-between bg-white hover:bg-stone-50"
+                    className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                   >
                     {selectedThresholds.length === 0 ? (
                       <span className="text-stone-500">Select thresholds...</span>
@@ -208,7 +208,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                         {selectedThresholds.map(threshold => (
                           <Badge
                             key={threshold}
-                            className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100 dark:hover:bg-amber-950/40"
+                            className="bg-muted text-foreground border-border hover:bg-muted"
                           >
                             {threshold}%
                           </Badge>
@@ -218,7 +218,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                     <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-60 p-3 bg-white" align="start">
+                <PopoverContent className="w-60 p-3 bg-popover" align="start">
                   <div className="space-y-2">
                     {[75, 90, 100].map(threshold => (
                       <div key={threshold} className="flex items-center gap-2">
@@ -226,7 +226,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                           id={`threshold-${threshold}`}
                           checked={selectedThresholds.includes(threshold)}
                           onCheckedChange={(checked) => handleThresholdToggle(threshold, checked)}
-                          className="data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
+                          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                         />
                         <Label
                           htmlFor={`threshold-${threshold}`}
@@ -265,7 +265,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="max-w-xs w-full justify-between bg-white hover:bg-stone-50"
+                    className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                   >
                     {selectedSettlementDays.length === 0 ? (
                       <span className="text-stone-500">Select days...</span>
@@ -274,7 +274,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                         {selectedSettlementDays.map(day => (
                           <Badge
                             key={day}
-                            className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100 dark:hover:bg-amber-950/40"
+                            className="bg-muted text-foreground border-border hover:bg-muted"
                           >
                             {day === 'first' ? 'First day' : 'Last day'}
                           </Badge>
@@ -284,7 +284,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                     <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-72 p-3 bg-white" align="start">
+                <PopoverContent className="w-72 p-3 bg-popover" align="start">
                   <div className="space-y-2">
                     {[
                       { value: 'first', label: 'First day of each month' },
@@ -295,7 +295,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                           id={`settlement-${option.value}`}
                           checked={selectedSettlementDays.includes(option.value)}
                           onCheckedChange={(checked) => handleSettlementDayToggle(option.value, checked)}
-                          className="data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
+                          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                         />
                         <Label
                           htmlFor={`settlement-${option.value}`}
@@ -334,7 +334,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    className="max-w-xs w-full justify-between bg-white hover:bg-stone-50"
+                    className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                   >
                     {selectedRecurringDays.length === 0 ? (
                       <span className="text-stone-500">Select days...</span>
@@ -343,7 +343,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                         {selectedRecurringDays.map(day => (
                           <Badge
                             key={day}
-                            className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100 dark:hover:bg-amber-950/40"
+                            className="bg-muted text-foreground border-border hover:bg-muted"
                           >
                             {day} {day === '1' ? 'day' : 'days'}
                           </Badge>
@@ -353,7 +353,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                     <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-60 p-3 bg-white" align="start">
+                <PopoverContent className="w-60 p-3 bg-popover" align="start">
                   <div className="space-y-2">
                     {[
                       { value: '1', label: '1 day' },
@@ -365,7 +365,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                           id={`recurring-${option.value}`}
                           checked={selectedRecurringDays.includes(option.value)}
                           onCheckedChange={(checked) => handleRecurringDayToggle(option.value, checked)}
-                          className="data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
+                          className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                         />
                         <Label
                           htmlFor={`recurring-${option.value}`}
@@ -392,7 +392,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
               id="email-enabled"
               checked={emailEnabled}
               onCheckedChange={(checked) => setEmailEnabled(checked === true)}
-              className="h-5 w-5 data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
+              className="h-5 w-5 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
             />
             <div className="flex-1">
               <Label htmlFor="email-enabled" className="text-base font-medium cursor-pointer">
@@ -410,7 +410,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
           <Button
             onClick={handleSave}
             disabled={isSaving}
-            className="bg-amber-600 hover:bg-amber-700 text-white"
+            className=""
           >
             {isSaving ? (
               <>

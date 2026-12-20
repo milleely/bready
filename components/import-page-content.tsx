@@ -1,19 +1,19 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { PageHeader } from "@/components/ui/page-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
-import { categories, formatCurrency } from "@/lib/utils"
+import { EmptyState } from "@/components/ui/empty-state"
+import { categories, formatCurrency, cn } from "@/lib/utils"
 import { toCalendarDateString } from "@/lib/dates"
 import { toast } from "sonner"
-import { Upload } from "lucide-react"
+import { AlertTriangle, FileUp, ImagePlus, Upload } from "lucide-react"
 
 interface User {
   id: string
@@ -50,9 +50,12 @@ export function ImportPageContent({ importId }: { importId?: string }) {
   const [isShared, setIsShared] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const [current, setCurrent] = useState<StatementImport | null>(null)
   const [recent, setRecent] = useState<Array<{ id: string; status: string; fileName: string | null; createdAt: string }>>([])
   const [commitResult, setCommitResult] = useState<{ createdCount: number; months: string[] } | null>(null)
+  const [dragActive, setDragActive] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const loadUsers = async () => {
     const response = await fetch("/api/users")
@@ -86,21 +89,33 @@ export function ImportPageContent({ importId }: { importId?: string }) {
   }, [importId])
 
   const totals = useMemo(() => {
-    if (!current) return { included: 0, skipped: 0, amount: 0 }
+    if (!current) return { included: 0, skipped: 0, amount: 0, review: 0, duplicates: 0 }
     const includedRows = current.transactions.filter((row) => row.included)
     return {
       included: includedRows.length,
       skipped: current.transactions.length - includedRows.length,
       amount: includedRows.reduce((sum, row) => sum + row.amount, 0),
+      review: current.transactions.filter((row) => row.needsReview).length,
+      duplicates: current.transactions.filter((row) => row.duplicateKind !== "none").length,
     }
   }, [current])
 
+  const chooseFile = (next: File | null) => {
+    setUploadError(null)
+    setFile(next)
+  }
+
   const handleUpload = async () => {
     if (!file) {
-      toast.error("Choose a CSV, PDF, or screenshot first")
+      setUploadError("Choose a CSV, PDF, or screenshot first.")
+      return
+    }
+    if (file.size === 0) {
+      setUploadError("That file is empty. Export the statement again and retry.")
       return
     }
     setLoading(true)
+    setUploadError(null)
     try {
       const form = new FormData()
       form.set("file", file)
@@ -109,13 +124,20 @@ export function ImportPageContent({ importId }: { importId?: string }) {
       const response = await fetch("/api/imports", { method: "POST", body: form })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || "Upload failed")
-      setCurrent(data.import)
+      if (!data.import?.transactions?.length) {
+        setCurrent(data.import)
+        setUploadError("The file parsed, but no transactions were found.")
+      } else {
+        setCurrent(data.import)
+        toast.success(`Parsed ${data.import.transactions.length} transactions`)
+      }
       setCommitResult(null)
       window.history.replaceState(null, "", `/import?id=${data.import.id}`)
       await loadRecent()
-      toast.success(`Parsed ${data.import.transactions.length} transactions`)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Upload failed")
+      const message = error instanceof Error ? error.message : "Upload failed"
+      setUploadError(message)
+      toast.error(message)
     } finally {
       setLoading(false)
     }
@@ -180,97 +202,194 @@ export function ImportPageContent({ importId }: { importId?: string }) {
         description="Upload a statement or screenshot, review the rows, then save."
       />
 
-      <Card className="border border-stone-200 dark:border-stone-800">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Upload className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+            <Upload className="h-4 w-4" />
             New statement
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="statement-file">CSV, PDF, or screenshot</Label>
-            <Input
-              id="statement-file"
-              type="file"
-              accept=".csv,.pdf,image/*"
-              onChange={(event) => setFile(event.target.files?.[0] || null)}
-            />
+        <CardContent className="space-y-4">
+          <input
+            ref={fileInputRef}
+            id="statement-file"
+            type="file"
+            accept=".csv,.pdf,image/*"
+            capture={undefined}
+            className="sr-only"
+            onChange={(event) => chooseFile(event.target.files?.[0] || null)}
+          />
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(event) => {
+              event.preventDefault()
+              setDragActive(true)
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={(event) => {
+              event.preventDefault()
+              setDragActive(false)
+              chooseFile(event.dataTransfer.files?.[0] || null)
+            }}
+            className={cn(
+              "flex min-h-[168px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-8 text-center transition-colors",
+              dragActive ? "border-primary bg-accent" : "border-border bg-muted/40 hover:bg-muted"
+            )}
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-background ring-1 ring-border">
+              {file?.type.startsWith("image/") ? <ImagePlus className="h-5 w-5 text-primary" /> : <FileUp className="h-5 w-5 text-primary" />}
+            </div>
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                {file ? file.name : "Drop a CSV, PDF, or screenshot"}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Tap to browse files or your camera roll. Large tap targets work well on phones.
+              </p>
+            </div>
+          </button>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Member</Label>
+              <Select value={userId} onValueChange={setUserId}>
+                <SelectTrigger className="h-11">
+                  <SelectValue placeholder="Choose member" />
+                </SelectTrigger>
+                <SelectContent>
+                  {users.map((user) => (
+                    <SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <label className="flex min-h-11 items-center gap-3 rounded-lg border border-border px-3 text-sm">
+              <Checkbox checked={isShared} onCheckedChange={(value) => setIsShared(value === true)} />
+              Mark imported expenses as shared
+            </label>
           </div>
-          <div className="space-y-2">
-            <Label>Member</Label>
-            <Select value={userId} onValueChange={setUserId}>
-              <SelectTrigger>
-                <SelectValue placeholder="Choose member" />
-              </SelectTrigger>
-              <SelectContent>
-                {users.map((user) => (
-                  <SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <label className="flex items-center gap-2 text-sm">
-            <Checkbox checked={isShared} onCheckedChange={(value) => setIsShared(value === true)} />
-            Mark imported expenses as shared
-          </label>
-          <div>
-            <Button onClick={handleUpload} disabled={loading}>
-              {loading ? "Parsing..." : "Parse statement"}
-            </Button>
-          </div>
+
+          {uploadError && (
+            <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>{uploadError}</p>
+            </div>
+          )}
+
+          <Button onClick={handleUpload} disabled={loading} className="h-11 w-full sm:w-auto">
+            {loading ? "Parsing..." : "Parse statement"}
+          </Button>
         </CardContent>
       </Card>
 
       {current && (
-        <Card className="border border-stone-200 dark:border-stone-800">
+        <Card>
           <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle className="text-lg">
+            <CardTitle className="text-sm font-semibold">
               Review {current.fileName || current.sourceType}
             </CardTitle>
-            <div className="flex flex-wrap gap-2 text-sm text-stone-600 dark:text-stone-400">
-              <span>{totals.included} included</span>
-              <span>{totals.skipped} skipped</span>
-              <span>{formatCurrency(totals.amount)}</span>
+            <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+              <span className="tabular-nums">{totals.included} included</span>
+              <span className="tabular-nums">{totals.skipped} skipped</span>
+              <span className="tabular-nums">{formatCurrency(totals.amount)}</span>
               <Badge variant="outline">{current.status}</Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             {current.warningText && (
-              <p className="text-sm text-amber-800 dark:text-amber-300">{current.warningText}</p>
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-foreground dark:border-amber-900 dark:bg-amber-950/30 dark:text-foreground">
+                {current.warningText}
+              </p>
             )}
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-sm">
-                <thead>
-                  <tr className="border-b text-left text-stone-500">
-                    <th className="py-2 pr-2">Include</th>
-                    <th className="py-2 pr-2">Date</th>
-                    <th className="py-2 pr-2">Description</th>
-                    <th className="py-2 pr-2">Amount</th>
-                    <th className="py-2 pr-2">Category</th>
-                    <th className="py-2">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
+
+            {current.transactions.length === 0 ? (
+              <EmptyState
+                icon={AlertTriangle}
+                title="No transactions found"
+                description="This file parsed without rows. Try another export, or add expenses manually."
+                className="rounded-lg border border-border"
+              />
+            ) : (
+              <>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full min-w-[720px] text-sm">
+                    <thead>
+                      <tr className="border-b border-border text-left text-muted-foreground">
+                        <th className="py-2 pr-2 font-medium">Include</th>
+                        <th className="py-2 pr-2 font-medium">Date</th>
+                        <th className="py-2 pr-2 font-medium">Description</th>
+                        <th className="py-2 pr-2 font-medium">Amount</th>
+                        <th className="py-2 pr-2 font-medium">Category</th>
+                        <th className="py-2 font-medium">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {current.transactions.map((row) => (
+                        <tr key={row.id} className="border-b border-border">
+                          <td className="py-2 pr-2">
+                            <Checkbox
+                              checked={row.included}
+                              disabled={current.status !== "review"}
+                              onCheckedChange={(value) => patchRow(row.id, { included: value === true })}
+                            />
+                          </td>
+                          <td className="whitespace-nowrap py-2 pr-2 tabular-nums">{toCalendarDateString(row.date)}</td>
+                          <td className="py-2 pr-2">{row.description}</td>
+                          <td className="whitespace-nowrap py-2 pr-2 tabular-nums">{formatCurrency(row.amount)}</td>
+                          <td className="py-2 pr-2">
+                            <Select
+                              value={row.category}
+                              disabled={current.status !== "review"}
+                              onValueChange={(value) => patchRow(row.id, { category: value })}
+                            >
+                              <SelectTrigger className="h-8 w-[160px]">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {categories.map((category) => (
+                                  <SelectItem key={category.value} value={category.value}>
+                                    {category.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </td>
+                          <td className="py-2">
+                            <RowBadges row={row} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="space-y-3 md:hidden">
                   {current.transactions.map((row) => (
-                    <tr key={row.id} className="border-b border-stone-100 dark:border-stone-800">
-                      <td className="py-2 pr-2">
-                        <Checkbox
-                          checked={row.included}
-                          disabled={current.status !== "review"}
-                          onCheckedChange={(value) => patchRow(row.id, { included: value === true })}
-                        />
-                      </td>
-                      <td className="py-2 pr-2 whitespace-nowrap">{toCalendarDateString(row.date)}</td>
-                      <td className="py-2 pr-2">{row.description}</td>
-                      <td className="py-2 pr-2 whitespace-nowrap">{formatCurrency(row.amount)}</td>
-                      <td className="py-2 pr-2">
+                    <div key={row.id} className="rounded-xl border border-border p-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <label className="flex items-start gap-3">
+                          <Checkbox
+                            className="mt-1"
+                            checked={row.included}
+                            disabled={current.status !== "review"}
+                            onCheckedChange={(value) => patchRow(row.id, { included: value === true })}
+                          />
+                          <div>
+                            <p className="text-sm font-medium text-foreground">{row.description}</p>
+                            <p className="text-xs tabular-nums text-muted-foreground">{toCalendarDateString(row.date)}</p>
+                          </div>
+                        </label>
+                        <span className="text-sm font-semibold tabular-nums">{formatCurrency(row.amount)}</span>
+                      </div>
+                      <div className="mt-3">
                         <Select
                           value={row.category}
                           disabled={current.status !== "review"}
                           onValueChange={(value) => patchRow(row.id, { category: value })}
                         >
-                          <SelectTrigger className="h-8 w-[160px]">
+                          <SelectTrigger className="h-11">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -281,32 +400,29 @@ export function ImportPageContent({ importId }: { importId?: string }) {
                             ))}
                           </SelectContent>
                         </Select>
-                      </td>
-                      <td className="py-2">
-                        {row.duplicateKind !== "none" && (
-                          <Badge variant="outline">{row.duplicateKind} duplicate</Badge>
-                        )}
-                        {row.needsReview && <Badge variant="outline">needs review</Badge>}
-                        {row.skipReason && <span className="ml-2 text-xs text-stone-500">{row.skipReason}</span>}
-                      </td>
-                    </tr>
+                      </div>
+                      <div className="mt-2">
+                        <RowBadges row={row} />
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </div>
+              </>
+            )}
+
             <div className="flex flex-wrap gap-2">
               {current.status === "review" && (
-                <Button onClick={handleCommit} disabled={loading || totals.included === 0}>
+                <Button onClick={handleCommit} disabled={loading || totals.included === 0} className="h-11">
                   Save included expenses
                 </Button>
               )}
               {current.status === "committed" && (
-                <Button variant="outline" onClick={handleUndo} disabled={loading}>
+                <Button variant="outline" onClick={handleUndo} disabled={loading} className="h-11">
                   Undo this import
                 </Button>
               )}
               {commitResult?.months[0] && (
-                <Button variant="outline" asChild>
+                <Button variant="outline" asChild className="h-11">
                   <Link href={`/expenses?month=${commitResult.months[0]}`}>
                     View {commitResult.months[0]} expenses
                   </Link>
@@ -317,28 +433,47 @@ export function ImportPageContent({ importId }: { importId?: string }) {
         </Card>
       )}
 
-      {recent.length > 0 && (
-        <Card className="border border-stone-200 dark:border-stone-800">
+      {recent.length === 0 && !current ? (
+        <EmptyState
+          icon={Upload}
+          title="No imports yet"
+          description="CSV exports, PDF statements, and phone screenshots all work here."
+          className="rounded-xl border border-border bg-card"
+        />
+      ) : recent.length > 0 ? (
+        <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Recent imports</CardTitle>
+            <CardTitle className="text-sm font-semibold">Recent imports</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {recent.map((item) => (
               <button
                 key={item.id}
-                className="flex w-full items-center justify-between rounded-md border border-stone-200 px-3 py-2 text-left text-sm dark:border-stone-800"
+                className="flex min-h-12 w-full items-center justify-between rounded-lg border border-border px-3 py-2 text-left text-sm hover:bg-muted"
                 onClick={() => {
                   loadImport(item.id)
                   window.history.replaceState(null, "", `/import?id=${item.id}`)
                 }}
               >
-                <span>{item.fileName || item.id}</span>
-                <span className="text-stone-500">{item.status}</span>
+                <span className="truncate">{item.fileName || item.id}</span>
+                <Badge variant="outline">{item.status}</Badge>
               </button>
             ))}
           </CardContent>
         </Card>
+      ) : null}
+    </div>
+  )
+}
+
+function RowBadges({ row }: { row: ImportedTransaction }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {row.duplicateKind !== "none" && (
+        <Badge variant="outline">{row.duplicateKind} duplicate</Badge>
       )}
+      {row.needsReview && <Badge variant="outline">Needs review</Badge>}
+      {row.skipReason && <span className="text-xs text-muted-foreground">{row.skipReason}</span>}
     </div>
   )
 }

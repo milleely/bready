@@ -129,7 +129,7 @@ export function EnhancedBudgetProgress({ budgets, expenses, spendingByCategory, 
                       {/* User/Shared indicator badge */}
                       <div className="mt-1 mb-1">
                         {budgetUser ? (
-                          <Badge variant="outline" className="text-xs px-2 py-0.5 border-stone-300 bg-white text-stone-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 inline-flex items-center">
+                          <Badge variant="outline" className="text-xs px-2 py-0.5 border-border bg-card text-foreground dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 inline-flex items-center">
                             <div
                               className="h-2 w-2 rounded-full mr-1.5"
                               style={{ backgroundColor: budgetUser.color }}
@@ -152,7 +152,7 @@ export function EnhancedBudgetProgress({ budgets, expenses, spendingByCategory, 
                       variant="ghost"
                       size="icon"
                       onClick={() => onEdit(budget)}
-                      className="h-11 w-11 hover:bg-amber-100 dark:hover:bg-amber-950/40 text-amber-700 dark:text-amber-400"
+                      className="h-11 w-11 hover:bg-muted text-primary"
                       aria-label={`Edit ${categoryInfo?.label || budget.category} budget`}
                     >
                       <Pencil className="h-5 w-5" />

@@ -72,7 +72,7 @@ export function MonthlyProgressTracker({
       monthlyBudget: monthlyBudgets.wants,
       actualSpent: actualSpending?.wantsSpent ?? 0,
       color: "bg-amber-500",
-      textColor: "text-amber-600 dark:text-amber-400",
+      textColor: "text-primary",
     },
   ]
 
@@ -96,7 +96,7 @@ export function MonthlyProgressTracker({
         percentage,
         remaining,
         icon: AlertTriangle,
-        statusColor: "text-amber-600 dark:text-amber-400",
+        statusColor: "text-amber-700 dark:text-amber-400",
         progressColor: "bg-amber-500",
       }
     } else {
@@ -116,8 +116,8 @@ export function MonthlyProgressTracker({
       <CardContent className="pt-6 flex flex-col h-full">
         {/* Header */}
         <div className="flex items-center gap-2 mb-4">
-          <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/40">
-            <Target className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+          <div className="p-2 rounded-lg bg-muted">
+            <Target className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">Your Progress</h2>
@@ -230,13 +230,13 @@ export function MonthlyProgressTracker({
           <div>
             <div className="flex items-center gap-2 mb-2">
               <div className="w-3 h-3 rounded-full bg-amber-500" />
-              <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">Wants (Discretionary)</span>
+              <span className="text-xs font-semibold text-primary">Wants (Discretionary)</span>
             </div>
             <div className="pl-5 flex flex-wrap gap-2">
               {EXPENSE_TO_BUDGET_MAPPING.wants.map((category) => (
                 <span
                   key={category}
-                  className="text-xs px-2 py-1 rounded-md bg-amber-50 dark:bg-amber-950/30 text-amber-700 border border-amber-200 dark:border-amber-800"
+                  className="text-xs px-2 py-1 rounded-md bg-muted text-primary border border-border"
                 >
                   {category.charAt(0).toUpperCase() + category.slice(1).replace('-', ' ')}
                 </span>

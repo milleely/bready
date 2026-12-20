@@ -119,7 +119,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2 bg-amber-500 hover:bg-amber-600 text-white shadow-sm dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950">
+        <Button className="gap-2 ">
           <Croissant className="h-4 w-4" />
           New budget
         </Button>
@@ -198,7 +198,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
             <Button
               type="submit"
               disabled={loading}
-              className="bg-amber-500 hover:bg-amber-600 dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950 text-white font-semibold shadow-lg"
+              className="font-semibold"
             >
               {loading ? (budget ? "Updating..." : "Setting...") : (budget ? "Update Budget" : "Set Budget")}
             </Button>

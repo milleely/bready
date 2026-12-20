@@ -67,7 +67,7 @@ export function ImportTokenSettings() {
           <Button onClick={createToken}>Create token</Button>
         </div>
         {createdToken && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/30">
+          <div className="rounded-md border border-border bg-muted p-3 text-sm">
             Copy this token now: <code className="break-all">{createdToken}</code>
           </div>
         )}

@@ -87,8 +87,8 @@ export function ExpensesSection({
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/40">
-              <Receipt className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            <div className="p-2 rounded-lg bg-muted">
+              <Receipt className="h-5 w-5 text-primary" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">Monthly Expenses</h2>
@@ -176,7 +176,7 @@ export function ExpensesSection({
               </Button>
               <Button
                 onClick={handleSave}
-                className="flex-1 bg-amber-500 hover:bg-amber-600 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950"
+                className="flex-1 "
                 disabled={isSaving}
               >
                 <Check className="h-4 w-4 mr-1" />

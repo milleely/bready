@@ -180,8 +180,8 @@ export function BudgetsPageContent({ month }: BudgetsPageContentProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`${getMonthName(selectedMonth)} budgets`}
-        description="Limits and how they're breathing."
+        title="Budgets"
+        description={`${getMonthName(selectedMonth)} limits and pacing.`}
         actions={
           <Suspense fallback={null}>
             <BudgetDialog
@@ -205,8 +205,8 @@ export function BudgetsPageContent({ month }: BudgetsPageContentProps) {
         <EmptyState
           icon={Target}
           title="No budgets yet"
-          description="Set a limit on any category to see how the month is breathing."
-          className="rounded-xl border-2 border-dashed border-stone-200 bg-card dark:border-stone-700"
+          description="Set a category limit to track pacing for this month."
+          className="rounded-xl border border-dashed border-border bg-card"
         />
       ) : (
         <EnhancedBudgetProgress

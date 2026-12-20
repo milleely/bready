@@ -37,8 +37,8 @@ export function NetWorthHero({ summary, previousSummary, onEditExpenses }: NetWo
     <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
       <CardContent className="pt-6">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 rounded-lg bg-amber-100">
-            <DollarSign className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+          <div className="p-3 rounded-lg bg-muted">
+            <DollarSign className="h-6 w-6 text-primary" />
           </div>
           <div>
             <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100">
@@ -103,9 +103,9 @@ export function NetWorthHero({ summary, previousSummary, onEditExpenses }: NetWo
           </div>
 
           {/* Monthly Savings Rate */}
-          <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 bg-amber-50 dark:bg-amber-950/30">
+          <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 bg-muted">
             <div className="flex items-center gap-2 mb-2">
-              <PiggyBank className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <PiggyBank className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-stone-700 dark:text-stone-300">Savings Rate</span>
             </div>
             <p className={`text-2xl font-bold ${savingsRateColor}`}>
@@ -140,7 +140,7 @@ export function NetWorthHero({ summary, previousSummary, onEditExpenses }: NetWo
                     onClick={onEditExpenses}
                     size="sm"
                     variant="ghost"
-                    className="h-6 px-2 text-xs hover:bg-amber-100 dark:hover:bg-amber-950/40"
+                    className="h-6 px-2 text-xs hover:bg-muted"
                   >
                     <Pencil className="h-3 w-3 mr-1" />
                     Edit

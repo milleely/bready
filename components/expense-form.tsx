@@ -204,22 +204,22 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger || (
-          <Button className="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-semibold shadow-lg">
-            <Plus className="mr-2 h-4 w-4" /> Add Expense
+          <Button>
+            <Plus className="mr-2 h-4 w-4" /> Add expense
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl text-stone-900 dark:text-stone-100">
+          <DialogTitle className="flex items-center gap-2 text-xl text-foreground">
             {expense ? (
-              <>Edit Expense</>
+              <>Edit expense</>
             ) : (
               <>
-                <Plus className="h-5 w-5 text-amber-600" />
-                Add New Expense
+                <Plus className="h-5 w-5 text-primary" />
+                Add expense
                 {addedCount > 0 && (
-                  <span className="ml-auto text-sm font-normal tabular-nums text-stone-500 dark:text-stone-400">
+                  <span className="ml-auto text-sm font-normal tabular-nums text-muted-foreground">
                     {addedCount} added this session
                   </span>
                 )}
@@ -230,17 +230,17 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
 
         {/* Show warning if no users are loaded yet */}
         {users.length === 0 && (
-          <Alert className="bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 mt-4">
-            <AlertDescription className="text-sm text-amber-900">
-              ⚠️ Loading your household users... Please wait a moment before submitting.
+          <Alert className="mt-4 border-border bg-muted">
+            <AlertDescription className="text-sm text-foreground">
+              Loading household members. Please wait a moment before submitting.
             </AlertDescription>
           </Alert>
         )}
 
         {/* Show alert when editing a recurring expense */}
         {expense?.recurringExpenseId && (
-          <Alert className="bg-purple-50 border-purple-200 mt-4">
-            <Repeat className="h-4 w-4 text-purple-600" />
+          <Alert className="mt-4 border-border bg-muted">
+            <Repeat className="h-4 w-4 text-muted-foreground" />
             <AlertDescription className="text-sm">
               This is a recurring expense.
               <Button
@@ -394,7 +394,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
                   variant="outline"
                   onClick={handleSaveAndAddAnother}
                   disabled={loading || users.length === 0}
-                  className="border-amber-500 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-medium"
+                  className="font-medium"
                 >
                   Save & add another
                 </Button>
@@ -402,7 +402,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
               <Button
                 type="submit"
                 disabled={loading || users.length === 0}
-                className="bg-amber-500 hover:bg-amber-600 text-white font-medium shadow-sm dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950"
+                className="font-medium"
               >
                 {users.length === 0 ? 'Loading users...' : loading ? 'Saving...' : expense ? 'Update' : 'Add Expense'}
               </Button>

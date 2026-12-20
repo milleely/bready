@@ -46,7 +46,7 @@ export function IncomeSection({ incomeSources, onAdd, onEdit, onDelete }: Income
           <Button
             onClick={onAdd}
             size="sm"
-            className="flex items-center shrink-0 text-xs md:text-sm bg-amber-500 hover:bg-amber-600 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950"
+            className="flex items-center shrink-0 text-xs md:text-sm "
           >
             <Plus className="h-4 w-4 mr-1" />
             Add Income

@@ -259,7 +259,7 @@ export function LiabilityFormDialog({
             </Button>
             <Button
               type="submit"
-              className="flex-1 bg-amber-500 hover:bg-amber-600 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950"
+              className="flex-1 "
               disabled={isSaving}
             >
               {isSaving ? "Saving..." : isEditing ? "Update" : "Add"}

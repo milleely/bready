@@ -86,7 +86,7 @@ export default function SpendingSparkline({
           </linearGradient>
         </defs>
         <ChartTooltip
-          cursor={{ stroke: "hsl(var(--color-border))", strokeWidth: 1 }}
+          cursor={{ stroke: "var(--color-border)", strokeWidth: 1 }}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null
             const data = payload[0].payload
@@ -137,7 +137,7 @@ export default function SpendingSparkline({
           dot={false}
           activeDot={{
             r: 4,
-            fill: "hsl(var(--color-background))",
+            fill: "var(--color-background)",
             strokeWidth: 2,
             stroke: "hsl(var(--chart-1))",
           }}

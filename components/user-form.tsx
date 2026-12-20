@@ -66,7 +66,7 @@ export function UserForm({ user, onSubmit, trigger }: UserFormProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger || (
-          <Button className="bg-amber-500 hover:bg-amber-600 text-white shadow-sm dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950">
+          <Button className="">
             <UserPlus className="mr-2 h-4 w-4" />
             Add user
           </Button>
@@ -113,7 +113,7 @@ export function UserForm({ user, onSubmit, trigger }: UserFormProps) {
             <Button
               type="submit"
               disabled={loading}
-              className="bg-amber-500 hover:bg-amber-600 text-white shadow-sm dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-amber-950"
+              className=""
             >
               {loading ? 'Saving...' : user ? 'Update user' : 'Add user'}
             </Button>

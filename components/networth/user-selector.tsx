@@ -34,7 +34,7 @@ export function UserSelector({ users, selectedUserId, onSelectUser }: UserSelect
                 flex flex-col items-center gap-2 p-4 rounded-lg border-2 transition-all duration-200
                 ${
                   selectedUserId === user.id
-                    ? "border-amber-500 bg-amber-50 dark:bg-amber-950/30 shadow-md"
+                    ? "border-primary bg-muted shadow-md"
                     : "border-stone-200 bg-stone-50 hover:border-stone-300 hover:bg-stone-100 dark:border-stone-800 dark:bg-stone-950/50 dark:hover:border-stone-700 dark:hover:bg-stone-900"
                 }
               `}
@@ -52,7 +52,7 @@ export function UserSelector({ users, selectedUserId, onSelectUser }: UserSelect
 
               {/* Selected Indicator */}
               {selectedUserId === user.id && (
-                <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">Selected</span>
+                <span className="text-xs text-primary font-medium">Selected</span>
               )}
             </button>
           ))}

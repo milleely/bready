@@ -22,6 +22,11 @@
 
 ---
 
+## Shipped this branch
+
+- ✅ Calm Ledger visual overhaul (2026-12-20): retired Golden Crust chrome for a neutral personal-finance dashboard. Tokens, shell, dashboard KPI/monthly-close checklist, expenses ledger, import dropzone, and remaining pages now share one system. `/test` and recurring-expense creation chrome removed. APIs, Clerk auth, import pipeline, and Prisma schema unchanged.
+  - Review: `npx tsc --noEmit`, `npm test`, and `npm run build` passed. Browser checks covered dashboard add-expense, expenses ledger, import empty/error/parse states, remaining pages, dark mode, and mobile nav.
+
 ## In Progress
 
 ### Statement import pipeline (this branch)

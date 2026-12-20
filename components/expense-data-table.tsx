@@ -53,6 +53,7 @@ interface Expense {
   isShared: boolean
   userId: string
   recurringExpenseId?: string | null
+  importId?: string | null
   recurringExpense?: {
     frequency: string
   } | null
@@ -126,24 +127,19 @@ function ExpenseDataTableComponent({ expenses, onEdit, onDelete, onDeleteRecurri
       cell: ({ row }) => {
         const expense = row.original
         const isOptimistic = optimisticIds.includes(expense.id)
-        const getFrequencyLabel = (frequency: string) => {
-          if (frequency === 'monthly') return 'Monthly'
-          if (frequency === 'yearly') return 'Yearly'
-          return frequency
-        }
         return (
           <div className="flex items-center gap-2">
             {isOptimistic && (
               <span title="Saving...">
-                <Loader2 className="h-4 w-4 text-amber-600 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
               </span>
             )}
             <span className={isOptimistic ? "opacity-70" : ""}>{expense.description}</span>
-            {expense.recurringExpense && (
-              <Badge variant="outline" className="text-xs bg-purple-50 text-purple-700 border-purple-200">
-                <Repeat className="h-3 w-3 mr-1" />
-                {getFrequencyLabel(expense.recurringExpense.frequency)}
-              </Badge>
+            {expense.importId && (
+              <Badge variant="outline" className="text-xs">Imported</Badge>
+            )}
+            {expense.category === "other" && (
+              <Badge variant="outline" className="text-xs">Uncategorized</Badge>
             )}
           </div>
         )
@@ -231,7 +227,7 @@ function ExpenseDataTableComponent({ expenses, onEdit, onDelete, onDeleteRecurri
         const isShared = row.getValue("isShared")
         return (
           <Badge
-            className={isShared ? "bg-emerald-600 hover:bg-emerald-700" : "bg-amber-600 hover:bg-amber-700"}
+            variant={isShared ? "secondary" : "outline"}
           >
             {isShared ? "Shared" : "Personal"}
           </Badge>
@@ -256,7 +252,7 @@ function ExpenseDataTableComponent({ expenses, onEdit, onDelete, onDeleteRecurri
       },
       cell: ({ row }) => {
         const amount = parseFloat(row.getValue("amount"))
-        return <div className="text-right font-semibold">{formatCurrency(amount)}</div>
+        return <div className="text-right font-semibold tabular-nums">{formatCurrency(amount)}</div>
       },
     },
     {
@@ -342,7 +338,7 @@ function ExpenseDataTableComponent({ expenses, onEdit, onDelete, onDeleteRecurri
           onChange={(event) =>
             table.getColumn("description")?.setFilterValue(event.target.value)
           }
-          className="max-w-sm bg-white border-stone-200 dark:border-stone-800 focus-visible:ring-golden-crust-primary"
+          className="max-w-sm"
         />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -371,14 +367,14 @@ function ExpenseDataTableComponent({ expenses, onEdit, onDelete, onDeleteRecurri
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="rounded-md border border-stone-200 bg-card overflow-x-auto dark:border-stone-800">
+      <div className="overflow-x-auto rounded-md border border-border bg-card">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="border-stone-200 hover:bg-transparent dark:border-stone-800">
+              <TableRow key={headerGroup.id} className="border-border hover:bg-transparent">
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id} className="text-stone-900 dark:text-stone-100">
+                    <TableHead key={header.id} className="h-9 text-xs font-medium text-muted-foreground">
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -396,12 +392,11 @@ function ExpenseDataTableComponent({ expenses, onEdit, onDelete, onDeleteRecurri
               table.getRowModel().rows.map((row) => {
                 const expense = row.original
                 const isOptimistic = optimisticIds.includes(expense.id)
-                const isRecurring = !!expense.recurringExpenseId
                 return (
                   <TableRow
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}
-                    className={`border-stone-200 hover:bg-stone-50 dark:border-stone-800 dark:hover:bg-stone-800/60 ${isOptimistic ? 'opacity-70' : ''} ${isRecurring ? 'bg-purple-50/30 hover:bg-purple-50/50 dark:bg-purple-950/15 dark:hover:bg-purple-950/30' : ''}`}
+                    className={`border-border hover:bg-muted/60 ${isOptimistic ? 'opacity-70' : ''}`}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id}>

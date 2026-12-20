@@ -212,8 +212,8 @@ export function SettlementsPageContent({ month }: SettlementsPageContentProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`${getMonthName(selectedMonth)} settlements`}
-        description="Who owes whom."
+        title="Settlements"
+        description={`${getMonthName(selectedMonth)} shared balances.`}
       />
 
       {/* Summary Cards */}

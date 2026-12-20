@@ -14,18 +14,19 @@ export interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
   }
   icon?: LucideIcon
   tone?: "neutral" | "amber" | "success" | "warning"
+  hint?: string
 }
 
 const toneRing: Record<NonNullable<StatCardProps["tone"]>, string> = {
-  neutral: "border-stone-200 dark:border-stone-800",
-  amber: "border-amber-200 dark:border-amber-900",
-  success: "border-emerald-200 dark:border-emerald-900",
-  warning: "border-amber-300 dark:border-amber-800",
+  neutral: "border-border",
+  amber: "border-border",
+  success: "border-border",
+  warning: "border-border",
 }
 
 const toneIcon: Record<NonNullable<StatCardProps["tone"]>, string> = {
-  neutral: "text-stone-500 dark:text-stone-400",
-  amber: "text-amber-600 dark:text-amber-400",
+  neutral: "text-muted-foreground",
+  amber: "text-primary",
   success: "text-emerald-600 dark:text-emerald-400",
   warning: "text-amber-700 dark:text-amber-500",
 }
@@ -36,27 +37,31 @@ export function StatCard({
   trend,
   icon: Icon,
   tone = "neutral",
+  hint,
   className,
   ...props
 }: StatCardProps) {
   return (
     <div
       className={cn(
-        "group flex flex-col gap-3 rounded-xl border bg-card p-5 elevation-rest transition-shadow hover-elevation-hover",
+        "group flex flex-col gap-2 rounded-xl border bg-card p-4 elevation-rest",
         toneRing[tone],
         className
       )}
       {...props}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
+        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
           {label}
         </span>
         {Icon && <Icon className={cn("h-4 w-4", toneIcon[tone])} aria-hidden="true" />}
       </div>
-      <div className="font-display text-4xl font-semibold tabular-nums text-stone-900 dark:text-stone-50">
+      <div className="text-2xl font-semibold tabular-nums tracking-tight text-foreground sm:text-[1.75rem]">
         {value}
       </div>
+      {hint && (
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      )}
       {trend && (
         <TrendBadge
           direction={trend.direction}

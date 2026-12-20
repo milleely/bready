@@ -90,7 +90,7 @@ export function SettlementHistory({ history, onUnmark }: SettlementHistoryProps)
 
   return (
     <Collapsible open={historyOpen} onOpenChange={setHistoryOpen}>
-      <Card className="border-stone-200 dark:border-stone-800 bg-gradient-to-br from-stone-50/50 to-stone-100/50 dark:from-stone-900 dark:to-stone-900 shadow-xl">
+      <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -124,7 +124,7 @@ export function SettlementHistory({ history, onUnmark }: SettlementHistoryProps)
         <CollapsibleContent>
           <CardContent>
             {hasHistory ? (
-              <div className="rounded-lg border border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-stone-950/50 backdrop-blur-sm">
+              <div className="rounded-lg border border-border bg-muted/40">
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent border-stone-200 dark:border-stone-800">
@@ -194,7 +194,7 @@ export function SettlementHistory({ history, onUnmark }: SettlementHistoryProps)
                 </Table>
               </div>
             ) : (
-              <div className="text-center py-8 bg-white/40 dark:bg-stone-950/50 rounded-lg border border-stone-200 dark:border-stone-800">
+              <div className="text-center py-8 bg-muted/40 rounded-lg border border-stone-200 dark:border-stone-800">
                 <History className="h-12 w-12 text-stone-400 mx-auto mb-3" />
                 <p className="text-stone-600 dark:text-stone-400 font-medium mb-1">No settlement history</p>
                 <p className="text-sm text-stone-500 dark:text-stone-500">

@@ -28,8 +28,8 @@ export function BudgetAllocationCard({
     {
       ...budgetAllocation.wants,
       color: "bg-amber-500",
-      textColor: "text-amber-600 dark:text-amber-400",
-      bgColor: "bg-amber-50 dark:bg-amber-950/30",
+      textColor: "text-primary",
+      bgColor: "bg-muted",
     },
     {
       ...budgetAllocation.savings,
@@ -44,8 +44,8 @@ export function BudgetAllocationCard({
       <CardContent className="pt-6 flex flex-col h-full">
         {/* Header */}
         <div className="flex items-center gap-2 mb-4">
-          <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-950/40">
-            <PieChart className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+          <div className="p-2 rounded-lg bg-muted">
+            <PieChart className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1">
             <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">Your Budget Plan</h2>

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Receipt, Target, Wallet, MoreHorizontal } from "lucide-react"
+import { LayoutDashboard, Receipt, Upload, Target, MoreHorizontal } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { MobileMoreMenu } from "./mobile-more-menu"
 
@@ -14,26 +14,10 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  {
-    title: "Dashboard",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "Expenses",
-    href: "/expenses",
-    icon: Receipt,
-  },
-  {
-    title: "Budgets",
-    href: "/budgets",
-    icon: Target,
-  },
-  {
-    title: "Net Worth",
-    href: "/networth",
-    icon: Wallet,
-  },
+  { title: "Home", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Expenses", href: "/expenses", icon: Receipt },
+  { title: "Import", href: "/import", icon: Upload },
+  { title: "Budgets", href: "/budgets", icon: Target },
 ]
 
 interface MobileNavProps {
@@ -54,14 +38,11 @@ export function MobileNav({ month }: MobileNavProps = {}) {
         window.requestAnimationFrame(() => {
           const currentScrollY = window.scrollY
 
-          // Show nav when scrolling up or at top (within 50px)
           if (currentScrollY < 50) {
             setIsVisible(true)
           } else if (currentScrollY < lastScrollY - 20) {
-            // Scrolling up - show nav
             setIsVisible(true)
           } else if (currentScrollY > lastScrollY + 50) {
-            // Scrolling down - hide nav
             setIsVisible(false)
           }
 
@@ -77,15 +58,14 @@ export function MobileNav({ month }: MobileNavProps = {}) {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [lastScrollY])
 
-  // Check if current page is in More menu
-  const moreMenuPages = ["/settlements", "/settings", "/import"]
+  const moreMenuPages = ["/settlements", "/settings", "/networth"]
   const isMoreMenuActive = moreMenuPages.some(page => pathname === page || pathname.startsWith(page + '/'))
 
   return (
     <>
       <nav
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around bg-white border-t border-stone-300 dark:border-stone-700 px-4 py-2 safe-area-inset-bottom md:hidden transition-transform duration-300 ease-in-out",
+          "fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around border-t border-border bg-card/95 px-2 py-1.5 backdrop-blur safe-area-inset-bottom md:hidden transition-transform duration-300 ease-in-out",
           isVisible ? "translate-y-0" : "translate-y-full"
         )}
       >
@@ -98,13 +78,13 @@ export function MobileNav({ month }: MobileNavProps = {}) {
               key={item.href}
               href={month ? `${item.href}?month=${month}` : item.href}
               className={cn(
-                "flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all min-w-[64px]",
+                "flex min-h-[52px] min-w-[64px] flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 transition-colors",
                 isActive
-                  ? "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40"
-                  : "text-gray-600 hover:text-amber-700 hover:bg-stone-50 dark:bg-stone-900/50"
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              <Icon className={cn("h-5 w-5", isActive && "text-amber-700")} />
+              <Icon className={cn("h-5 w-5", isActive && "text-primary")} />
               <span className={cn("text-[10px] font-medium whitespace-nowrap", isActive && "font-semibold")}>
                 {item.title}
               </span>
@@ -112,26 +92,24 @@ export function MobileNav({ month }: MobileNavProps = {}) {
           )
         })}
 
-        {/* More Button */}
         <button
           onClick={() => setMoreMenuOpen(true)}
           className={cn(
-            "flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all min-w-[64px]",
+            "flex min-h-[52px] min-w-[64px] flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 transition-colors",
             isMoreMenuActive
-              ? "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40"
-              : "text-gray-600 hover:text-amber-700 hover:bg-stone-50 dark:bg-stone-900/50"
+              ? "bg-accent text-accent-foreground"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
           )}
           aria-label="More menu"
           aria-expanded={moreMenuOpen}
         >
-          <MoreHorizontal className={cn("h-5 w-5", isMoreMenuActive && "text-amber-700")} />
+          <MoreHorizontal className={cn("h-5 w-5", isMoreMenuActive && "text-primary")} />
           <span className={cn("text-[10px] font-medium", isMoreMenuActive && "font-semibold")}>
             More
           </span>
         </button>
       </nav>
 
-      {/* More Menu Bottom Sheet */}
       <MobileMoreMenu
         isOpen={moreMenuOpen}
         onClose={() => setMoreMenuOpen(false)}
