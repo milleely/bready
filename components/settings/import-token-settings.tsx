@@ -54,7 +54,7 @@ export function ImportTokenSettings() {
   }
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardHeader>
         <CardTitle>Assistant import tokens</CardTitle>
         <CardDescription>
@@ -73,10 +73,10 @@ export function ImportTokenSettings() {
         )}
         <div className="space-y-2">
           {tokens.map((token) => (
-            <div key={token.id} className="flex items-center justify-between rounded-md border border-stone-200 px-3 py-2 text-sm dark:border-stone-800">
+            <div key={token.id} className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm dark:border-border">
               <div>
                 <div className="font-medium">{token.name}</div>
-                <div className="text-stone-500">{token.tokenPrefix}… {token.revokedAt ? "revoked" : "active"}</div>
+                <div className="text-muted-foreground">{token.tokenPrefix}… {token.revokedAt ? "revoked" : "active"}</div>
               </div>
               {!token.revokedAt && (
                 <Button variant="outline" size="sm" onClick={() => revoke(token.id)}>Revoke</Button>

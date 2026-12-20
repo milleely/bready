@@ -99,7 +99,7 @@ export function PinEntryDialog({
               <button
                 type="button"
                 onClick={() => setShowPin(!showPin)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:text-stone-300"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
                 {showPin ? (
                   <EyeOff className="h-4 w-4" />
@@ -108,7 +108,7 @@ export function PinEntryDialog({
                 )}
               </button>
             </div>
-            <p className="text-xs text-stone-500 dark:text-stone-400">
+            <p className="text-xs text-muted-foreground">
               {pin.length}/6 digits
             </p>
           </div>

@@ -33,14 +33,14 @@ export function BudgetAllocationCard({
     },
     {
       ...budgetAllocation.savings,
-      color: "bg-emerald-500",
-      textColor: "text-emerald-600 dark:text-emerald-400",
-      bgColor: "bg-emerald-50 dark:bg-emerald-950/30",
+      color: "bg-sage",
+      textColor: "text-sage",
+      bgColor: "bg-sage-muted",
     },
   ]
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardContent className="pt-6 flex flex-col h-full">
         {/* Header */}
         <div className="flex items-center gap-2 mb-4">
@@ -48,15 +48,15 @@ export function BudgetAllocationCard({
             <PieChart className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1">
-            <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">Your Budget Plan</h2>
-            <p className="text-sm text-stone-600 dark:text-stone-400">50/30/20 (Balanced)</p>
+            <h2 className="text-lg font-semibold text-foreground">Your Budget Plan</h2>
+            <p className="text-sm text-muted-foreground">50/30/20 (Balanced)</p>
           </div>
         </div>
 
         {/* Total Monthly Income */}
-        <div className="mb-4 p-3 rounded-lg bg-stone-50 dark:bg-stone-900/50 border border-stone-200 dark:border-stone-800">
-          <p className="text-xs text-stone-600 dark:text-stone-400">Monthly Income</p>
-          <p className="text-2xl font-bold text-stone-900 dark:text-stone-100">
+        <div className="mb-4 p-3 rounded-lg bg-muted border border-border">
+          <p className="text-xs text-muted-foreground">Monthly Income</p>
+          <p className="text-2xl font-bold text-foreground">
             ${budgetAllocation.totalMonthlyIncome.toLocaleString("en-US", {
               minimumFractionDigits: 2,
             })}
@@ -68,12 +68,12 @@ export function BudgetAllocationCard({
           {allocations.map((allocation) => (
             <div
               key={allocation.label}
-              className={`p-4 rounded-lg border border-stone-200 dark:border-stone-800 ${allocation.bgColor}`}
+              className={`p-4 rounded-lg border border-border ${allocation.bgColor}`}
             >
               <div className="flex items-center justify-between gap-3 mb-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <div className={`w-3 h-3 rounded-full ${allocation.color} shrink-0`} />
-                  <span className="font-medium text-stone-900 dark:text-stone-100 truncate">{allocation.label}</span>
+                  <span className="font-medium text-foreground truncate">{allocation.label}</span>
                 </div>
                 <span className={`text-sm font-semibold ${allocation.textColor} shrink-0 whitespace-nowrap`}>
                   {allocation.percentage}%
@@ -82,14 +82,14 @@ export function BudgetAllocationCard({
               <p className={`text-2xl font-bold ${allocation.textColor}`}>
                 ${allocation.amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
-              <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">per month</p>
+              <p className="text-xs text-muted-foreground mt-1">per month</p>
             </div>
           ))}
         </div>
 
         {/* Info Footer */}
-        <div className="mt-auto p-3 rounded-lg bg-stone-50 dark:bg-stone-900/50 border border-stone-200 dark:border-stone-800">
-          <p className="text-xs text-stone-600 dark:text-stone-400">
+        <div className="mt-auto p-3 rounded-lg bg-muted border border-border">
+          <p className="text-xs text-muted-foreground">
             💡 <strong>Budget Allocation:</strong> Standard rule - balanced approach to needs, wants, and savings
           </p>
         </div>

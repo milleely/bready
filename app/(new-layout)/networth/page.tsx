@@ -63,14 +63,14 @@ export default async function NetWorthPage({ searchParams }: PageProps) {
     // User-friendly error display
     return (
       <div className="min-h-screen flex items-center justify-center p-8">
-        <div className="max-w-md w-full bg-red-50 border border-red-200 rounded-lg p-6">
-          <h1 className="text-2xl font-bold text-red-900 mb-4">
+        <div className="max-w-md w-full bg-terracotta-muted border border-terracotta/30 rounded-lg p-6">
+          <h1 className="text-2xl font-bold text-terracotta mb-4">
             Unable to Load Net Worth
           </h1>
-          <p className="text-red-700 mb-4">
+          <p className="text-terracotta mb-4">
             {error instanceof Error ? error.message : 'An unexpected error occurred'}
           </p>
-          <p className="text-sm text-red-600">
+          <p className="text-sm text-terracotta">
             Please try refreshing the page. If the problem persists, contact support.
           </p>
         </div>

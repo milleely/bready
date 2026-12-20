@@ -317,7 +317,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
         </div>
 
         {/* Collapsible Spending Analytics card — header + 2-col chart cards inside */}
-        <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+        <div className="rounded-xl border border-border bg-card shadow-sm dark:border-border">
           <div className="flex items-center justify-between p-6 pb-4">
             <div className="flex items-center gap-2">
               <Skeleton className="h-5 w-5 rounded-sm" />
@@ -329,9 +329,9 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
             {Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-stone-200 bg-card dark:border-stone-800"
+                className="rounded-xl border border-border bg-card dark:border-border"
               >
-                <div className="flex items-start justify-between gap-4 border-b border-stone-200 px-5 py-4 dark:border-stone-800">
+                <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4 dark:border-border">
                   <div className="space-y-1.5 min-w-0">
                     <Skeleton className="h-5 w-44" />
                     <Skeleton className="h-3 w-56" />
@@ -346,7 +346,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
         </div>
 
         {/* Recent Expenses card — header (title + export button) + filter row + table */}
-        <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+        <div className="rounded-xl border border-border bg-card shadow-sm dark:border-border">
           <div className="flex flex-row items-center justify-between p-6 pb-4">
             <div className="space-y-2">
               <Skeleton className="h-5 w-40" />
@@ -360,7 +360,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
               <Skeleton className="h-8 w-24 rounded-md" />
             </div>
             {/* Table header row */}
-            <div className="hidden md:grid grid-cols-[100px_1fr_70px_120px_110px_90px_90px_40px] items-center gap-3 border-b border-stone-200 pb-2 dark:border-stone-800">
+            <div className="hidden md:grid grid-cols-[100px_1fr_70px_120px_110px_90px_90px_40px] items-center gap-3 border-b border-border pb-2 dark:border-border">
               {Array.from({ length: 8 }).map((_, i) => (
                 <Skeleton key={i} className="h-3 w-full" />
               ))}
@@ -440,7 +440,7 @@ export function ExpensesPageContent({ month }: ExpensesPageContentProps) {
                 <CardTitle className="text-sm font-semibold">Spending analytics</CardTitle>
               </div>
               <CollapsibleTrigger asChild>
-                <Button variant="ghost" size="sm" className="hover:bg-stone-100 dark:hover:bg-stone-800">
+                <Button variant="ghost" size="sm" className="hover:bg-muted dark:hover:bg-muted">
                   {analyticsOpen ? (
                     <>
                       <ChevronUp className="h-4 w-4 mr-2" />

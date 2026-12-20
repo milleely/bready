@@ -18,10 +18,10 @@ interface UserSelectorProps {
 
 export function UserSelector({ users, selectedUserId, onSelectUser }: UserSelectorProps) {
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardContent className="pt-6">
-        <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100 mb-4">Select Household Member</h2>
-        <p className="text-sm text-stone-600 dark:text-stone-400 mb-4">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Select Household Member</h2>
+        <p className="text-sm text-muted-foreground mb-4">
           Choose whose net worth you'd like to view
         </p>
 
@@ -35,7 +35,7 @@ export function UserSelector({ users, selectedUserId, onSelectUser }: UserSelect
                 ${
                   selectedUserId === user.id
                     ? "border-primary bg-muted shadow-md"
-                    : "border-stone-200 bg-stone-50 hover:border-stone-300 hover:bg-stone-100 dark:border-stone-800 dark:bg-stone-950/50 dark:hover:border-stone-700 dark:hover:bg-stone-900"
+                    : "border-border bg-muted hover:border-border hover:bg-muted dark:border-border dark:bg-muted dark:hover:border-border dark:hover:bg-muted"
                 }
               `}
             >
@@ -48,7 +48,7 @@ export function UserSelector({ users, selectedUserId, onSelectUser }: UserSelect
               </div>
 
               {/* User Name */}
-              <span className="text-sm font-medium text-stone-900 dark:text-stone-100">{user.name}</span>
+              <span className="text-sm font-medium text-foreground">{user.name}</span>
 
               {/* Selected Indicator */}
               {selectedUserId === user.id && (

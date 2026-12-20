@@ -342,7 +342,7 @@ function ExpenseDataTableComponent({ expenses, onEdit, onDelete, onDeleteRecurri
         />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-auto border-stone-200 hover:bg-stone-100 dark:border-stone-800 dark:hover:bg-stone-800">
+            <Button variant="outline" className="ml-auto border-border hover:bg-muted dark:border-border dark:hover:bg-muted">
               Columns <ChevronDown className="ml-2 h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -433,7 +433,7 @@ function ExpenseDataTableComponent({ expenses, onEdit, onDelete, onDeleteRecurri
             size="sm"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            className="border-stone-200 hover:bg-stone-100 dark:border-stone-800 dark:hover:bg-stone-800"
+            className="border-border hover:bg-muted dark:border-border dark:hover:bg-muted"
           >
             Previous
           </Button>
@@ -442,7 +442,7 @@ function ExpenseDataTableComponent({ expenses, onEdit, onDelete, onDeleteRecurri
             size="sm"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-            className="border-stone-200 hover:bg-stone-100 dark:border-stone-800 dark:hover:bg-stone-800"
+            className="border-border hover:bg-muted dark:border-border dark:hover:bg-muted"
           >
             Next
           </Button>

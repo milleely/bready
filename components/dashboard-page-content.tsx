@@ -436,7 +436,7 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
                 <div className="flex items-start gap-3">
                   <div className={cn(
                     "mt-0.5 flex h-8 w-8 items-center justify-center rounded-full",
-                    step.done ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : "bg-background text-muted-foreground"
+                    step.done ? "bg-sage-muted text-sage" : "bg-background text-muted-foreground"
                   )}>
                     {step.done ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
                   </div>
@@ -496,11 +496,11 @@ export function DashboardPageContent({ month }: DashboardPageContentProps) {
                 {budgets.length > 0 && (
                   <Badge variant="outline" className="gap-1">
                     {budgetHealth.over > 0 ? (
-                      <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
+                      <AlertTriangle className="h-3.5 w-3.5 text-terracotta" />
                     ) : budgetHealth.warning > 0 ? (
                       <AlertCircle className="h-3.5 w-3.5 text-amber-600" />
                     ) : (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-sage" />
                     )}
                     {budgetHealth.over > 0 ? "Over budget" : budgetHealth.warning > 0 ? "Watching" : "On track"}
                   </Badge>
@@ -643,9 +643,9 @@ function BudgetHealthRow({
   tone: "success" | "warning" | "danger"
 }) {
   const iconColor = {
-    success: "text-emerald-600 dark:text-emerald-400",
+    success: "text-sage",
     warning: "text-primary",
-    danger: "text-rose-600 dark:text-rose-400",
+    danger: "text-terracotta",
   }[tone]
   return (
     <li className="flex items-center justify-between text-sm">

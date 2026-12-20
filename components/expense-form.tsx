@@ -284,7 +284,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
         <form onSubmit={handleSubmit} className="space-y-2 sm:space-y-4 mt-2 sm:mt-4 min-w-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
             <div className="space-y-2">
-              <Label htmlFor="amount" className="text-stone-900 dark:text-stone-100 font-semibold">Amount</Label>
+              <Label htmlFor="amount" className="text-foreground font-semibold">Amount</Label>
               <Input
                 id="amount"
                 ref={amountInputRef}
@@ -299,7 +299,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
               />
             </div>
             <div className="space-y-2 max-w-xs sm:max-w-none">
-              <Label htmlFor="date" className="text-stone-900 dark:text-stone-100 font-semibold">Date</Label>
+              <Label htmlFor="date" className="text-foreground font-semibold">Date</Label>
               <Input
                 id="date"
                 type="date"
@@ -312,7 +312,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="category" className="text-stone-900 dark:text-stone-100 font-semibold">Category</Label>
+            <Label htmlFor="category" className="text-foreground font-semibold">Category</Label>
             <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
               <SelectTrigger className="">
                 <SelectValue />
@@ -332,19 +332,19 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description" className="text-stone-900 dark:text-stone-100 font-semibold">Description</Label>
+            <Label htmlFor="description" className="text-foreground font-semibold">Description</Label>
             <Input
               id="description"
               placeholder="What was this expense for?"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="placeholder:text-stone-900 dark:text-stone-100/60"
+              className="placeholder:text-foreground/60"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="user" className="text-stone-900 dark:text-stone-100 font-semibold">User</Label>
+            <Label htmlFor="user" className="text-foreground font-semibold">User</Label>
             <Select value={formData.userId} onValueChange={(value) => setFormData({ ...formData, userId: value })}>
               <SelectTrigger className="">
                 <SelectValue />
@@ -368,7 +368,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
               checked={formData.isShared}
               onCheckedChange={(checked) => setFormData({ ...formData, isShared: checked === true })}
             />
-            <Label htmlFor="shared" className="cursor-pointer text-stone-900 dark:text-stone-100">
+            <Label htmlFor="shared" className="cursor-pointer text-foreground">
               This is a shared expense (split among all users)
             </Label>
           </div>
@@ -383,7 +383,7 @@ export function ExpenseForm({ users, expense, onSubmit, onSaveAndAddAnother, tri
               type="button"
               variant="ghost"
               onClick={() => setOpen(false)}
-              className="text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+              className="text-muted-foreground hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground"
             >
               Cancel
             </Button>

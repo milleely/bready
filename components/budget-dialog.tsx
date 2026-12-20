@@ -134,7 +134,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="category" className="text-stone-900 dark:text-stone-100 font-semibold">Category</Label>
+              <Label htmlFor="category" className="text-foreground font-semibold">Category</Label>
               <Select value={category} onValueChange={setCategory} required>
                 <SelectTrigger id="category" className="">
                   <SelectValue placeholder="Select category" />
@@ -157,7 +157,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="amount" className="text-stone-900 dark:text-stone-100 font-semibold">Budget Amount</Label>
+              <Label htmlFor="amount" className="text-foreground font-semibold">Budget Amount</Label>
               <Input
                 id="amount"
                 type="number"
@@ -172,7 +172,7 @@ export function BudgetDialog({ users, budget, onBudgetSet, open: controlledOpen,
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="user" className="text-stone-900 dark:text-stone-100 font-semibold">Apply To</Label>
+              <Label htmlFor="user" className="text-foreground font-semibold">Apply To</Label>
               <Select value={userId} onValueChange={setUserId} required>
                 <SelectTrigger id="user" className="">
                   <SelectValue />

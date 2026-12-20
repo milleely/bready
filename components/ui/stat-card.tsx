@@ -27,7 +27,7 @@ const toneRing: Record<NonNullable<StatCardProps["tone"]>, string> = {
 const toneIcon: Record<NonNullable<StatCardProps["tone"]>, string> = {
   neutral: "text-muted-foreground",
   amber: "text-primary",
-  success: "text-emerald-600 dark:text-emerald-400",
+  success: "text-sage",
   warning: "text-amber-700 dark:text-amber-500",
 }
 

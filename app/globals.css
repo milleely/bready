@@ -26,77 +26,87 @@
  *   .surface-card             default card
  *
  * Semantic state mapping:
- *   on-track    → success green
- *   warning     → amber (status only, never chrome)
- *   over-budget → rose
- *   success     → teal/green
- *   info        → muted slate
+ *   on-track    → sage / herb
+ *   warning     → toasted amber (status)
+ *   over-budget → terracotta
+ *   success     → sage / herb
+ *   info        → warm muted
+ *   brand       → toasted amber / crust
  *
  * =============================================================================
  */
 
 @theme {
-  /* Calm personal-finance palette — light */
-  --color-background: hsl(40 20% 98%);
-  --color-foreground: hsl(220 16% 12%);
-  --color-card: hsl(0 0% 100%);
-  --color-card-foreground: hsl(220 16% 12%);
-  --color-popover: hsl(0 0% 100%);
-  --color-popover-foreground: hsl(220 16% 12%);
-  --color-primary: hsl(173 58% 28%);
-  --color-primary-foreground: hsl(0 0% 100%);
-  --color-secondary: hsl(40 12% 94%);
-  --color-secondary-foreground: hsl(220 16% 18%);
-  --color-muted: hsl(40 12% 95%);
-  --color-muted-foreground: hsl(220 8% 42%);
-  --color-accent: hsl(173 30% 94%);
-  --color-accent-foreground: hsl(173 58% 22%);
-  --color-destructive: hsl(0 72% 51%);
-  --color-destructive-foreground: hsl(0 0% 100%);
-  --color-border: hsl(40 10% 88%);
-  --color-input: hsl(40 10% 88%);
-  --color-ring: hsl(173 58% 32%);
+  /* Warm Crust & Linen — light oat / linen surfaces */
+  --color-background: hsl(40 32% 96%);
+  --color-foreground: hsl(26 22% 16%);
+  --color-card: hsl(42 40% 99%);
+  --color-card-foreground: hsl(26 22% 16%);
+  --color-popover: hsl(42 40% 99%);
+  --color-popover-foreground: hsl(26 22% 16%);
+  --color-primary: hsl(30 68% 40%);
+  --color-primary-foreground: hsl(42 40% 99%);
+  --color-secondary: hsl(38 24% 93%);
+  --color-secondary-foreground: hsl(26 20% 20%);
+  --color-muted: hsl(38 22% 93%);
+  --color-muted-foreground: hsl(28 10% 40%);
+  --color-accent: hsl(34 38% 92%);
+  --color-accent-foreground: hsl(28 48% 28%);
+  --color-destructive: hsl(10 48% 44%);
+  --color-destructive-foreground: hsl(42 40% 99%);
+  --color-border: hsl(34 18% 86%);
+  --color-input: hsl(34 18% 86%);
+  --color-ring: hsl(30 68% 42%);
+  --color-sage: hsl(146 26% 34%);
+  --color-sage-muted: hsl(146 22% 93%);
+  --color-terracotta: hsl(10 48% 44%);
+  --color-terracotta-muted: hsl(12 42% 95%);
   --radius: 0.75rem;
 
   --font-display: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 
-  --chart-1: 173 58% 32%;
-  --chart-2: 199 70% 42%;
-  --chart-3: 262 40% 48%;
-  --chart-4: 32 80% 48%;
-  --chart-5: 340 55% 48%;
+  --chart-1: 30 68% 42%;
+  --chart-2: 146 26% 36%;
+  --chart-3: 24 38% 38%;
+  --chart-4: 10 48% 48%;
+  --chart-5: 42 42% 52%;
 
-  --color-state-on-track: hsl(160 55% 36%);
-  --color-state-warning: hsl(32 90% 44%);
-  --color-state-over-budget: hsl(0 72% 51%);
-  --color-state-success: hsl(160 55% 36%);
-  --color-state-info: hsl(220 10% 46%);
+  --color-state-on-track: hsl(146 26% 34%);
+  --color-state-warning: hsl(32 78% 42%);
+  --color-state-over-budget: hsl(10 48% 44%);
+  --color-state-success: hsl(146 26% 34%);
+  --color-state-info: hsl(28 10% 42%);
 
-  --shadow-card-rest: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-card-hover: 0 8px 20px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --shadow-card-prominent: 0 12px 28px rgba(15, 23, 42, 0.10), 0 4px 10px rgba(15, 23, 42, 0.05);
+  --shadow-card-rest: 0 1px 2px rgba(68, 46, 28, 0.05), 0 1px 3px rgba(68, 46, 28, 0.06);
+  --shadow-card-hover: 0 8px 20px rgba(68, 46, 28, 0.08), 0 2px 6px rgba(68, 46, 28, 0.05);
+  --shadow-card-prominent: 0 12px 28px rgba(68, 46, 28, 0.10), 0 4px 10px rgba(68, 46, 28, 0.06);
 }
 
 .dark {
-  --color-background: hsl(220 14% 8%);
-  --color-foreground: hsl(40 15% 94%);
-  --color-card: hsl(220 12% 11%);
-  --color-card-foreground: hsl(40 15% 94%);
-  --color-popover: hsl(220 12% 12%);
-  --color-popover-foreground: hsl(40 15% 94%);
-  --color-primary: hsl(173 50% 46%);
-  --color-primary-foreground: hsl(220 16% 8%);
-  --color-secondary: hsl(220 10% 16%);
-  --color-secondary-foreground: hsl(40 15% 94%);
-  --color-muted: hsl(220 10% 16%);
-  --color-muted-foreground: hsl(220 8% 64%);
-  --color-accent: hsl(173 24% 16%);
-  --color-accent-foreground: hsl(173 40% 78%);
-  --color-destructive: hsl(0 62% 50%);
-  --color-destructive-foreground: hsl(0 0% 100%);
-  --color-border: hsl(220 10% 18%);
-  --color-input: hsl(220 10% 18%);
-  --color-ring: hsl(173 50% 46%);
+  /* Dark rye / espresso surfaces */
+  --color-background: hsl(24 14% 8%);
+  --color-foreground: hsl(38 24% 93%);
+  --color-card: hsl(24 12% 11%);
+  --color-card-foreground: hsl(38 24% 93%);
+  --color-popover: hsl(24 12% 12%);
+  --color-popover-foreground: hsl(38 24% 93%);
+  --color-primary: hsl(34 74% 54%);
+  --color-primary-foreground: hsl(24 18% 10%);
+  --color-secondary: hsl(24 10% 16%);
+  --color-secondary-foreground: hsl(38 24% 93%);
+  --color-muted: hsl(24 10% 16%);
+  --color-muted-foreground: hsl(34 12% 66%);
+  --color-accent: hsl(28 22% 16%);
+  --color-accent-foreground: hsl(36 62% 72%);
+  --color-destructive: hsl(10 52% 52%);
+  --color-destructive-foreground: hsl(38 24% 96%);
+  --color-border: hsl(26 10% 18%);
+  --color-input: hsl(26 10% 18%);
+  --color-ring: hsl(34 74% 54%);
+  --color-sage: hsl(146 28% 58%);
+  --color-sage-muted: hsl(146 18% 16%);
+  --color-terracotta: hsl(10 52% 62%);
+  --color-terracotta-muted: hsl(10 22% 16%);
 
   --shadow-card-rest: 0 1px 2px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.18);
   --shadow-card-hover: 0 10px 24px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.22);

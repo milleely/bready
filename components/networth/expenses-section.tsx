@@ -82,7 +82,7 @@ export function ExpensesSection({
   }
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardContent className="pt-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
@@ -91,8 +91,8 @@ export function ExpensesSection({
               <Receipt className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">Monthly Expenses</h2>
-              <p className="text-sm text-stone-600 dark:text-stone-400">
+              <h2 className="text-lg font-semibold text-foreground">Monthly Expenses</h2>
+              <p className="text-sm text-muted-foreground">
                 {useOverride ? "Manual override" : "Auto-calculated from tracker"}
               </p>
             </div>
@@ -102,7 +102,7 @@ export function ExpensesSection({
               onClick={() => setIsEditing(true)}
               size="sm"
               variant="outline"
-              className="border-stone-300"
+              className="border-border"
             >
               <Pencil className="h-4 w-4 mr-1" />
               Edit
@@ -113,20 +113,20 @@ export function ExpensesSection({
         {/* Expense Display / Edit Form */}
         {!isEditing ? (
           <div className="text-center py-8">
-            <p className="text-4xl font-bold text-stone-900 dark:text-stone-100">
+            <p className="text-4xl font-bold text-foreground">
               ${displayedExpenses.toLocaleString("en-US", { minimumFractionDigits: 2 })}
             </p>
-            <p className="text-sm text-stone-500 dark:text-stone-400 mt-2">per month</p>
+            <p className="text-sm text-muted-foreground mt-2">per month</p>
           </div>
         ) : (
           <div className="space-y-4">
             {/* Manual Override Toggle */}
-            <div className="flex items-center justify-between p-4 rounded-lg bg-stone-50 dark:bg-stone-900/50 border border-stone-200 dark:border-stone-800">
+            <div className="flex items-center justify-between p-4 rounded-lg bg-muted border border-border">
               <div>
                 <Label htmlFor="use-override" className="text-sm font-medium">
                   Use Manual Override
                 </Label>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Override auto-calculated expenses with a custom amount
                 </p>
               </div>
@@ -142,7 +142,7 @@ export function ExpensesSection({
               <div className="space-y-2">
                 <Label htmlFor="override-amount">Monthly Expense Amount</Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 dark:text-stone-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                     $
                   </span>
                   <Input
@@ -156,7 +156,7 @@ export function ExpensesSection({
                     placeholder="0.00"
                   />
                 </div>
-                <p className="text-xs text-stone-500 dark:text-stone-400">
+                <p className="text-xs text-muted-foreground">
                   Auto-calculated: $
                   {monthlyExpenses.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                 </p>
@@ -168,7 +168,7 @@ export function ExpensesSection({
               <Button
                 onClick={handleCancel}
                 variant="outline"
-                className="flex-1 border-stone-300"
+                className="flex-1 border-border"
                 disabled={isSaving}
               >
                 <X className="h-4 w-4 mr-1" />

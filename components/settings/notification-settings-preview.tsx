@@ -26,7 +26,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
   const selectedRecurringDays = ["1", "3", "7"]
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bell className="h-5 w-5" />
@@ -35,7 +35,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
         <CardDescription className="mt-1.5">
           Manage how you receive updates about your finances
           {userEmail && (
-            <span className="block mt-1 text-stone-600">
+            <span className="block mt-1 text-muted-foreground">
               <Mail className="h-3 w-3 inline mr-1" />
               Notifications will be sent to: {userEmail}
             </span>
@@ -62,12 +62,12 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
             <Label className="text-base font-medium">
               Budget Alerts
             </Label>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted-foreground">
               Get notified when you reach spending thresholds
             </p>
           </div>
           <div className="space-y-2">
-            <Label className="text-sm text-stone-700 block">
+            <Label className="text-sm text-foreground block">
               Alert Thresholds (%)
             </Label>
             <div>
@@ -93,7 +93,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 </PopoverTrigger>
               </Popover>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Select one or more thresholds to receive alerts
             </p>
           </div>
@@ -105,12 +105,12 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
             <Label className="text-base font-medium">
               Settlement Reminders
             </Label>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted-foreground">
               Remind you about pending payments
             </p>
           </div>
           <div className="space-y-2">
-            <Label className="text-sm text-stone-700 block">
+            <Label className="text-sm text-foreground block">
               Remind on
             </Label>
             <div>
@@ -136,7 +136,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 </PopoverTrigger>
               </Popover>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Send reminders on specific days each month
             </p>
           </div>
@@ -148,12 +148,12 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
             <Label className="text-base font-medium">
               Recurring Expense Reminders
             </Label>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted-foreground">
               Get notified before recurring expenses are due
             </p>
           </div>
           <div className="space-y-2">
-            <Label className="text-sm text-stone-700 block">
+            <Label className="text-sm text-foreground block">
               Remind before (days)
             </Label>
             <div>
@@ -179,7 +179,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
                 </PopoverTrigger>
               </Popover>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Send reminder this many days before due date
             </p>
           </div>
@@ -198,7 +198,7 @@ export function NotificationSettingsPreview({ userEmail }: NotificationSettingsP
               <Label htmlFor="email-enabled" className="text-base font-medium">
                 Email Notifications
               </Label>
-              <p className="text-sm text-stone-600">
+              <p className="text-sm text-muted-foreground">
                 Receive notifications via email
               </p>
             </div>

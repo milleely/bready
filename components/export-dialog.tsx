@@ -86,7 +86,7 @@ export function ExportDialog({ users }: ExportDialogProps) {
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
-            <Label htmlFor="user-filter" className="text-stone-900 dark:text-stone-100 font-semibold">Filter by User (Optional)</Label>
+            <Label htmlFor="user-filter" className="text-foreground font-semibold">Filter by User (Optional)</Label>
             <Select value={filters.userId} onValueChange={(value) => setFilters({ ...filters, userId: value })}>
               <SelectTrigger id="user-filter" className="">
                 <SelectValue placeholder="All users" />
@@ -102,7 +102,7 @@ export function ExportDialog({ users }: ExportDialogProps) {
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="category-filter" className="text-stone-900 dark:text-stone-100 font-semibold">Filter by Category (Optional)</Label>
+            <Label htmlFor="category-filter" className="text-foreground font-semibold">Filter by Category (Optional)</Label>
             <Select value={filters.category} onValueChange={(value) => setFilters({ ...filters, category: value })}>
               <SelectTrigger id="category-filter" className="">
                 <SelectValue placeholder="All categories" />
@@ -121,7 +121,7 @@ export function ExportDialog({ users }: ExportDialogProps) {
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="start-date" className="text-stone-900 dark:text-stone-100 font-semibold">Start Date (Optional)</Label>
+            <Label htmlFor="start-date" className="text-foreground font-semibold">Start Date (Optional)</Label>
             <Input
               id="start-date"
               type="date"
@@ -132,7 +132,7 @@ export function ExportDialog({ users }: ExportDialogProps) {
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="end-date" className="text-stone-900 dark:text-stone-100 font-semibold">End Date (Optional)</Label>
+            <Label htmlFor="end-date" className="text-foreground font-semibold">End Date (Optional)</Label>
             <Input
               id="end-date"
               type="date"
@@ -148,7 +148,7 @@ export function ExportDialog({ users }: ExportDialogProps) {
             variant="outline"
             onClick={() => setOpen(false)}
             disabled={exporting}
-            className="border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 hover:bg-muted font-semibold"
+            className="border border-border text-foreground hover:bg-muted font-semibold"
           >
             Cancel
           </Button>

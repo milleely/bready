@@ -144,7 +144,7 @@ export function BudgetsPageContent({ month }: BudgetsPageContentProps) {
         </div>
 
         {/* Single wrapping Card matching EnhancedBudgetProgress: title + vertical stack of budget rows */}
-        <div className="rounded-xl border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+        <div className="rounded-xl border border-border bg-card shadow-sm dark:border-border">
           <div className="p-6 pb-2">
             <Skeleton className="h-6 w-40" />
           </div>
@@ -152,7 +152,7 @@ export function BudgetsPageContent({ month }: BudgetsPageContentProps) {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-3 dark:border-stone-800 dark:bg-stone-950/50"
+                className="rounded-xl border border-border bg-muted p-4 space-y-3 dark:border-border dark:bg-muted"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">

@@ -553,7 +553,7 @@ export function NetWorthPageContent({ initialUsers, authenticated: initialAuth, 
           </button>
           <button
             onClick={handleLogout}
-            className="px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 bg-card border border-stone-300 dark:border-stone-700 rounded-lg hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-lg hover:bg-muted dark:hover:bg-muted transition-colors"
           >
             Switch User
           </button>

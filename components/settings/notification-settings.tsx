@@ -147,7 +147,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
 
   if (isLoading) {
     return (
-      <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+      <Card className="border border-border bg-card shadow-sm dark:border-border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bell className="h-5 w-5" />
@@ -163,7 +163,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
   }
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bell className="h-5 w-5" />
@@ -172,7 +172,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
         <CardDescription className="mt-1.5">
           Manage how you receive updates about your finances
           {userEmail && (
-            <span className="block mt-1 text-stone-600">
+            <span className="block mt-1 text-muted-foreground">
               <Mail className="h-3 w-3 inline mr-1" />
               Notifications will be sent to: {userEmail}
             </span>
@@ -186,12 +186,12 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
             <Label className="text-base font-medium">
               Budget Alerts
             </Label>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted-foreground">
               Get notified when you reach spending thresholds
             </p>
           </div>
           <div className="space-y-2">
-            <Label className="text-sm text-stone-700 block">
+            <Label className="text-sm text-foreground block">
               Alert Thresholds (%)
             </Label>
             <div>
@@ -202,7 +202,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                     className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                   >
                     {selectedThresholds.length === 0 ? (
-                      <span className="text-stone-500">Select thresholds...</span>
+                      <span className="text-muted-foreground">Select thresholds...</span>
                     ) : (
                       <div className="flex gap-1 flex-wrap">
                         {selectedThresholds.map(threshold => (
@@ -240,7 +240,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                 </PopoverContent>
               </Popover>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Select one or more thresholds to receive alerts
             </p>
           </div>
@@ -252,12 +252,12 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
             <Label className="text-base font-medium">
               Settlement Reminders
             </Label>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted-foreground">
               Remind you about pending payments
             </p>
           </div>
           <div className="space-y-2">
-            <Label className="text-sm text-stone-700 block">
+            <Label className="text-sm text-foreground block">
               Remind on
             </Label>
             <div>
@@ -268,7 +268,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                     className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                   >
                     {selectedSettlementDays.length === 0 ? (
-                      <span className="text-stone-500">Select days...</span>
+                      <span className="text-muted-foreground">Select days...</span>
                     ) : (
                       <div className="flex gap-1 flex-wrap">
                         {selectedSettlementDays.map(day => (
@@ -309,7 +309,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                 </PopoverContent>
               </Popover>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Send reminders on specific days each month
             </p>
           </div>
@@ -321,12 +321,12 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
             <Label className="text-base font-medium">
               Recurring Expense Reminders
             </Label>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-muted-foreground">
               Get notified before recurring expenses are due
             </p>
           </div>
           <div className="space-y-2">
-            <Label className="text-sm text-stone-700 block">
+            <Label className="text-sm text-foreground block">
               Remind before (days)
             </Label>
             <div>
@@ -337,7 +337,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                     className="max-w-xs w-full justify-between bg-card hover:bg-muted"
                   >
                     {selectedRecurringDays.length === 0 ? (
-                      <span className="text-stone-500">Select days...</span>
+                      <span className="text-muted-foreground">Select days...</span>
                     ) : (
                       <div className="flex gap-1 flex-wrap">
                         {selectedRecurringDays.map(day => (
@@ -379,7 +379,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
                 </PopoverContent>
               </Popover>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-muted-foreground">
               Send reminder this many days before due date
             </p>
           </div>
@@ -398,7 +398,7 @@ export function NotificationSettings({ userId, userEmail }: NotificationSettings
               <Label htmlFor="email-enabled" className="text-base font-medium cursor-pointer">
                 Email Notifications
               </Label>
-              <p className="text-sm text-stone-600">
+              <p className="text-sm text-muted-foreground">
                 Receive notifications via email
               </p>
             </div>

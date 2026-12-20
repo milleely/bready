@@ -49,15 +49,15 @@ export function SettlementCard({ settlements, onMarkAsPaid }: SettlementCardProp
   }
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardHeader>
         <div className="flex items-center gap-3">
           <div className="p-2 bg-muted rounded-lg">
             <DollarSign className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <CardTitle className="text-stone-900 dark:text-stone-100">Settle Up</CardTitle>
-            <CardDescription className="text-stone-600 dark:text-stone-400">
+            <CardTitle className="text-foreground">Settle Up</CardTitle>
+            <CardDescription className="text-muted-foreground">
               {hasSettlements
                 ? "Balance settlements for shared expenses"
                 : "Everyone is settled up!"}
@@ -87,10 +87,10 @@ export function SettlementCard({ settlements, onMarkAsPaid }: SettlementCardProp
                         {settlement.from.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">
+                        <p className="text-sm font-semibold text-foreground truncate">
                           {settlement.from.name}
                         </p>
-                        <p className="text-xs text-stone-600 dark:text-stone-400">owes</p>
+                        <p className="text-xs text-muted-foreground">owes</p>
                       </div>
                     </div>
 
@@ -110,10 +110,10 @@ export function SettlementCard({ settlements, onMarkAsPaid }: SettlementCardProp
                     <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 flex-1 w-full sm:w-auto">
                       <div className="flex items-center gap-3 flex-1 w-full sm:w-auto">
                         <div className="flex-1 min-w-0 sm:text-right">
-                          <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">
+                          <p className="text-sm font-semibold text-foreground truncate">
                             {settlement.to.name}
                           </p>
-                          <p className="text-xs text-stone-600 dark:text-stone-400">receives</p>
+                          <p className="text-xs text-muted-foreground">receives</p>
                         </div>
                         <div
                           className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md flex-shrink-0"
@@ -146,7 +146,7 @@ export function SettlementCard({ settlements, onMarkAsPaid }: SettlementCardProp
                 </div>
               )
             })}
-            <div className="text-xs text-stone-900 dark:text-stone-100/60 text-center mt-4 font-medium">
+            <div className="text-xs text-foreground/60 text-center mt-4 font-medium">
               {settlements.length} {settlements.length === 1 ? 'settlement' : 'settlements'} needed
             </div>
           </div>
@@ -155,10 +155,10 @@ export function SettlementCard({ settlements, onMarkAsPaid }: SettlementCardProp
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted  mb-4">
               <CheckCircle2 className="h-8 w-8 text-primary" />
             </div>
-            <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100 mb-2">
+            <h3 className="text-lg font-bold text-foreground mb-2">
               All Settled Up!
             </h3>
-            <p className="text-sm text-stone-600 dark:text-stone-400">
+            <p className="text-sm text-muted-foreground">
               No outstanding balances for shared expenses this month.
             </p>
           </div>

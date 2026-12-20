@@ -27,14 +27,14 @@ export function SectionHeading({
       <div className="min-w-0 flex-1">
         <Tag
           className={cn(
-            "font-display font-semibold text-stone-900 dark:text-stone-100",
+            "font-display font-semibold text-foreground",
             Tag === "h2" ? "text-xl" : "text-lg"
           )}
         >
           {title}
         </Tag>
         {description && (
-          <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             {description}
           </p>
         )}

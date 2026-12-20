@@ -77,7 +77,7 @@ export function UserManagement({ users, onRefresh }: UserManagementProps) {
   }
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
@@ -108,9 +108,9 @@ export function UserManagement({ users, onRefresh }: UserManagementProps) {
                     {user.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-stone-900 dark:text-stone-100 truncate">{user.name}</p>
+                    <p className="font-semibold text-foreground truncate">{user.name}</p>
                     {user.email && (
-                      <p className="text-sm text-stone-600 dark:text-stone-400 truncate">{user.email}</p>
+                      <p className="text-sm text-muted-foreground truncate">{user.email}</p>
                     )}
                   </div>
                 </div>
@@ -119,7 +119,7 @@ export function UserManagement({ users, onRefresh }: UserManagementProps) {
                     variant="ghost"
                     size="icon"
                     onClick={() => setEditingUser(user)}
-                    className="h-11 w-11 hover:bg-muted text-stone-900 dark:text-stone-100"
+                    className="h-11 w-11 hover:bg-muted text-foreground"
                     aria-label={`Edit ${user.name}`}
                   >
                     <Edit className="h-5 w-5" />
@@ -128,7 +128,7 @@ export function UserManagement({ users, onRefresh }: UserManagementProps) {
                     variant="ghost"
                     size="icon"
                     onClick={() => handleDeleteUser(user)}
-                    className="h-11 w-11 hover:bg-red-100 text-red-600 hover:text-red-700"
+                    className="h-11 w-11 hover:bg-terracotta-muted text-terracotta hover:text-terracotta"
                     aria-label={`Delete ${user.name}`}
                   >
                     <Trash2 className="h-5 w-5" />

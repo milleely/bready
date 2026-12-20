@@ -31,7 +31,7 @@ export function KeyboardShortcutsCard() {
   }, {} as Record<string, Shortcut[]>)
 
   return (
-    <Card className="border border-stone-200 bg-card shadow-sm dark:border-stone-800">
+    <Card className="border border-border bg-card shadow-sm dark:border-border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Keyboard className="h-5 w-5" />
@@ -45,14 +45,14 @@ export function KeyboardShortcutsCard() {
         <div className="space-y-4">
           {Object.entries(groupedShortcuts).map(([category, categoryShortcuts]) => (
             <div key={category}>
-              <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 mb-2">{category}</h3>
+              <h3 className="text-sm font-semibold text-foreground mb-2">{category}</h3>
               <div className="space-y-2">
                 {categoryShortcuts.map((shortcut, index) => (
                   <div
                     key={index}
                     className="flex items-center justify-between py-2 px-3 bg-muted/40 border border-border rounded-lg hover:shadow-md transition-shadow"
                   >
-                    <span className="text-sm text-stone-900 dark:text-stone-100">{shortcut.description}</span>
+                    <span className="text-sm text-foreground">{shortcut.description}</span>
                     <div className="flex items-center gap-1 flex-shrink-0 ml-2">
                       {shortcut.keys.map((key, keyIndex) => (
                         <kbd
