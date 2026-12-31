@@ -30,6 +30,15 @@
 
 ## In Progress
 
+### Neon cold-start first load (this branch)
+
+- [x] Confirm production `PrismaClientInitializationError` on `GET /dashboard` is the first `prisma.household.findUnique()` after idle
+- [x] Raise Prisma connect/pool timeouts in the shared client and retry transient Neon wake failures
+- [x] Show an in-app retry state if a request still fails after those retries
+- [x] Keep `npx tsc --noEmit`, `npm test`, and `npm run build` passing
+
+Review: Neon scale-to-zero was causing the first authenticated page load after idle to fail in `app/(new-layout)/layout.tsx` via `getHouseholdId()`. The shared Prisma client now applies `connect_timeout=15` and `pool_timeout=15` when missing, retries transient connection errors with backoff, and `app/error.tsx` shows a retry state if those attempts still fail. Schema, migrations, APIs, and Clerk auth were left unchanged.
+
 ### Statement import pipeline (this branch)
 
 - [x] Phase 0: `prisma migrate deploy`, baseline migrations, net-worth household scoping, expense Zod validation, calendar-date month filters
