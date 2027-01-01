@@ -43,7 +43,11 @@ Review: Neon scale-to-zero was causing the first authenticated page load after i
 
 - [x] Phase 0: `prisma migrate deploy`, baseline migrations, net-worth household scoping, expense Zod validation, calendar-date month filters
 - [x] Additive import schema, CSV/PDF/image ingest, dedup, categorization, review UI, assistant Bearer API
+- [x] Fix Wealthsimple CSV sign convention so purchases import as expenses, payments skip as payments, and issuer categories map onto Bready categories
+- [x] Add discard for staged imports, remove for staged rows, and a confirm step on committed-import undo
 - [ ] Production: Neon backup, then `npx prisma migrate resolve --applied 20251219120000_baseline_current_schema` before the first production `migrate deploy`. Preview builds skip migrate because they share the production DATABASE_URL.
+
+Review: CSV import now uses `transaction_type` when present and otherwise detects whether spending is stored as negative amounts. Purchases stay included; card payments skip as payments; refunds stay flagged. Issuer category labels map onto Bready categories before keyword fallback. `/import` can discard a staged import (including ones staged before this parser fix), remove individual staged rows, and undo a committed import after a confirm that says the created expenses will be deleted. Schema, existing API response shapes, and Clerk auth were left unchanged.
 
 ## Earlier in progress
 

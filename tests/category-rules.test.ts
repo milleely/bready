@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchCategoryRule, matchHistoricalCategory, matchKeywordCategory } from '@/lib/import/category-rules'
+import { mapSourceCategory, matchCategoryRule, matchHistoricalCategory, matchKeywordCategory } from '@/lib/import/category-rules'
 
 describe('category rule matching', () => {
   it('prefers the longest matching household rule', () => {
@@ -15,5 +15,10 @@ describe('category rule matching', () => {
       { description: 'Netflix.com', category: 'subscriptions' },
     ])).toBe('subscriptions')
     expect(matchKeywordCategory('STARBUCKS STORE 123')).toBe('dining')
+  })
+
+  it('maps issuer category labels and ignores uncategorized values', () => {
+    expect(mapSourceCategory('Taxis and rideshares')).toBe('transportation')
+    expect(mapSourceCategory('Uncategorized')).toBeNull()
   })
 })

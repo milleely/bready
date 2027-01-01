@@ -8,14 +8,14 @@ export function classifySkip(description: string, amount: number, explicitCredit
   skipByDefault: boolean
   skipReason?: string
 } {
-  if (explicitCredit || amount < 0) {
-    return { skipByDefault: true, skipReason: 'credit or refund' }
-  }
-
   for (const rule of SKIP_PATTERNS) {
     if (rule.pattern.test(description)) {
       return { skipByDefault: true, skipReason: rule.reason }
     }
+  }
+
+  if (explicitCredit || amount < 0) {
+    return { skipByDefault: true, skipReason: 'credit or refund' }
   }
 
   return { skipByDefault: false }

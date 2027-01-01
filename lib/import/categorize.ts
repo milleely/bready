@@ -6,6 +6,7 @@ import {
   isKnownCategory,
   matchCategoryRule,
   matchHistoricalCategory,
+  mapSourceCategory,
   matchKeywordCategory,
   type CategoryRuleMatch,
   type HistoricalExpenseExample,
@@ -19,11 +20,12 @@ export interface CategorizeInput {
   householdId: string
   description: string
   merchant?: string
+  sourceCategory?: string
 }
 
 export interface CategorizeResult {
   category: Category
-  source: 'rule' | 'history' | 'keyword' | 'model' | 'fallback'
+  source: 'rule' | 'history' | 'keyword' | 'issuer' | 'model' | 'fallback'
   needsReview: boolean
 }
 
@@ -95,6 +97,11 @@ export async function categorizeTransaction(
   const historical = matchHistoricalCategory(text, history)
   if (historical) {
     return { category: historical, source: 'history', needsReview: false }
+  }
+
+  const issuer = mapSourceCategory(input.sourceCategory)
+  if (issuer) {
+    return { category: issuer, source: 'issuer', needsReview: false }
   }
 
   const keyword = matchKeywordCategory(text)
