@@ -91,7 +91,12 @@ export async function stageImport(options: {
       existing
     )
     const categorized = await categorizeTransaction(
-      { householdId: options.householdId, description: row.description, merchant: row.merchant },
+      {
+        householdId: options.householdId,
+        description: row.description,
+        merchant: row.merchant,
+        sourceCategory: row.sourceCategory,
+      },
       context
     )
     const rule = context.rules.find((item) =>
@@ -287,6 +292,48 @@ export async function commitImport(householdId: string, importId: string) {
     months,
     previewUrl: previewUrl(statementImport.id),
   }
+}
+
+export async function discardImport(householdId: string, importId: string) {
+  const statementImport = await prisma.statementImport.findFirst({
+    where: { id: importId, householdId },
+  })
+  if (!statementImport) throw new Error('Import not found')
+  if (statementImport.status !== 'review') {
+    throw new Error('Only staged imports can be discarded')
+  }
+
+  await prisma.statementImport.delete({
+    where: { id: statementImport.id },
+  })
+  await deleteImportFile(statementImport.blobUrl)
+
+  return { discarded: true }
+}
+
+export async function deleteImportedTransaction(
+  householdId: string,
+  importId: string,
+  transactionId: string
+) {
+  const statementImport = await prisma.statementImport.findFirst({
+    where: { id: importId, householdId },
+  })
+  if (!statementImport) throw new Error('Import not found')
+  if (statementImport.status !== 'review') {
+    throw new Error('Import is not available for review')
+  }
+
+  const existing = await prisma.importedTransaction.findFirst({
+    where: { id: transactionId, importId },
+  })
+  if (!existing) throw new Error('Transaction not found')
+
+  await prisma.importedTransaction.delete({
+    where: { id: existing.id },
+  })
+
+  return { deleted: true }
 }
 
 export async function undoImport(householdId: string, importId: string) {

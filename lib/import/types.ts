@@ -8,6 +8,7 @@ export interface ParsedTransaction {
   accountLast4?: string
   source: ImportSource
   raw: Record<string, unknown>
+  sourceCategory?: string
   skipByDefault?: boolean
   skipReason?: string
 }

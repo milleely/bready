@@ -64,6 +64,42 @@ export function matchHistoricalCategory(
   return null
 }
 
+const SOURCE_CATEGORY_MAP: Record<string, Category> = {
+  groceries: 'groceries',
+  grocery: 'groceries',
+  restaurants: 'dining',
+  restaurant: 'dining',
+  dining: 'dining',
+  'dining out': 'dining',
+  'bars and nightlife': 'dining',
+  'other food and drink': 'dining',
+  'food and drink': 'dining',
+  'taxis and rideshares': 'transportation',
+  taxi: 'transportation',
+  transportation: 'transportation',
+  rideshare: 'transportation',
+  subscriptions: 'subscriptions',
+  subscription: 'subscriptions',
+  entertainment: 'entertainment',
+  beauty: 'personal-care',
+  'personal care': 'personal-care',
+  shopping: 'shopping',
+  travel: 'travel',
+  healthcare: 'healthcare',
+  utilities: 'utilities',
+  rent: 'rent',
+  gifts: 'gifts',
+  'home maintenance': 'home-maintenance',
+}
+
+export function mapSourceCategory(value: string | undefined | null): Category | null {
+  if (!value) return null
+  const key = value.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ')
+  if (!key || key === 'uncategorized' || key === 'other') return null
+  const mapped = SOURCE_CATEGORY_MAP[key]
+  return mapped && mapped !== 'other' ? mapped : null
+}
+
 export function matchKeywordCategory(description: string): Category | null {
   const normalized = normalizeDescription(description)
   for (const entry of KEYWORD_MAP) {

@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { categories, formatCurrency, cn } from "@/lib/utils"
 import { toCalendarDateString } from "@/lib/dates"
 import { toast } from "sonner"
-import { AlertTriangle, FileUp, ImagePlus, Upload } from "lucide-react"
+import { AlertTriangle, FileUp, ImagePlus, Trash2, Upload } from "lucide-react"
 
 interface User {
   id: string
@@ -179,20 +179,61 @@ export function ImportPageContent({ importId }: { importId?: string }) {
     }
   }
 
-  const handleUndo = async () => {
-    if (!current) return
+  const handleUndo = async (importIdToUndo = current?.id) => {
+    if (!importIdToUndo) return
+    if (!confirm("Undo this import? This deletes the expenses that this import created.")) return
     setLoading(true)
     try {
-      const response = await fetch(`/api/imports/${current.id}/undo`, { method: "POST" })
+      const response = await fetch(`/api/imports/${importIdToUndo}/undo`, { method: "POST" })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || "Undo failed")
-      await loadImport(current.id)
+      if (current?.id === importIdToUndo) await loadImport(importIdToUndo)
+      await loadRecent()
       toast.success(`Removed ${data.deletedCount} imported expenses`)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Undo failed")
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleDiscard = async (importIdToDiscard = current?.id) => {
+    if (!importIdToDiscard) return
+    if (!confirm("Discard this import? Staged rows will be deleted and no expenses will be created.")) return
+    setLoading(true)
+    try {
+      const response = await fetch(`/api/imports/${importIdToDiscard}`, { method: "DELETE" })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || "Could not discard import")
+      if (current?.id === importIdToDiscard) {
+        setCurrent(null)
+        setCommitResult(null)
+        window.history.replaceState(null, "", "/import")
+      }
+      await loadRecent()
+      toast.success("Import discarded")
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not discard import")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRemoveRow = async (transactionId: string) => {
+    if (!current) return
+    if (!confirm("Remove this row from the import? It will not be saved as an expense.")) return
+    const response = await fetch(`/api/imports/${current.id}/transactions/${transactionId}`, {
+      method: "DELETE",
+    })
+    const data = await response.json()
+    if (!response.ok) {
+      toast.error(data.error || "Could not remove row")
+      return
+    }
+    setCurrent({
+      ...current,
+      transactions: current.transactions.filter((row) => row.id !== transactionId),
+    })
   }
 
   return (
@@ -290,11 +331,26 @@ export function ImportPageContent({ importId }: { importId?: string }) {
             <CardTitle className="text-sm font-semibold">
               Review {current.fileName || current.sourceType}
             </CardTitle>
-            <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <span className="tabular-nums">{totals.included} included</span>
               <span className="tabular-nums">{totals.skipped} skipped</span>
               <span className="tabular-nums">{formatCurrency(totals.amount)}</span>
               <Badge variant="outline">{current.status}</Badge>
+              {current.status === "review" && (
+                <Button
+                  variant="outline"
+                  onClick={() => handleDiscard()}
+                  disabled={loading}
+                  className="h-9 text-terracotta hover:text-terracotta"
+                >
+                  Discard import
+                </Button>
+              )}
+              {current.status === "committed" && (
+                <Button variant="outline" onClick={() => handleUndo()} disabled={loading} className="h-9">
+                  Undo import
+                </Button>
+              )}
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -322,7 +378,8 @@ export function ImportPageContent({ importId }: { importId?: string }) {
                         <th className="py-2 pr-2 font-medium">Description</th>
                         <th className="py-2 pr-2 font-medium">Amount</th>
                         <th className="py-2 pr-2 font-medium">Category</th>
-                        <th className="py-2 font-medium">Status</th>
+                        <th className="py-2 pr-2 font-medium">Status</th>
+                        {current.status === "review" && <th className="py-2 font-medium">Remove</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -356,9 +413,22 @@ export function ImportPageContent({ importId }: { importId?: string }) {
                               </SelectContent>
                             </Select>
                           </td>
-                          <td className="py-2">
+                          <td className="py-2 pr-2">
                             <RowBadges row={row} />
                           </td>
+                          {current.status === "review" && (
+                            <td className="py-2">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-muted-foreground hover:text-terracotta"
+                                onClick={() => handleRemoveRow(row.id)}
+                                aria-label={`Remove ${row.description}`}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
@@ -401,8 +471,18 @@ export function ImportPageContent({ importId }: { importId?: string }) {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="mt-2">
+                      <div className="mt-2 flex items-center justify-between gap-2">
                         <RowBadges row={row} />
+                        {current.status === "review" && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-9 text-muted-foreground hover:text-terracotta"
+                            onClick={() => handleRemoveRow(row.id)}
+                          >
+                            Remove
+                          </Button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -412,13 +492,23 @@ export function ImportPageContent({ importId }: { importId?: string }) {
 
             <div className="flex flex-wrap gap-2">
               {current.status === "review" && (
-                <Button onClick={handleCommit} disabled={loading || totals.included === 0} className="h-11">
-                  Save included expenses
-                </Button>
+                <>
+                  <Button onClick={handleCommit} disabled={loading || totals.included === 0} className="h-11">
+                    Save included expenses
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleDiscard()}
+                    disabled={loading}
+                    className="h-11 text-terracotta hover:text-terracotta"
+                  >
+                    Discard import
+                  </Button>
+                </>
               )}
               {current.status === "committed" && (
-                <Button variant="outline" onClick={handleUndo} disabled={loading} className="h-11">
-                  Undo this import
+                <Button variant="outline" onClick={() => handleUndo()} disabled={loading} className="h-11">
+                  Undo import and delete created expenses
                 </Button>
               )}
               {commitResult?.months[0] && (
@@ -447,17 +537,43 @@ export function ImportPageContent({ importId }: { importId?: string }) {
           </CardHeader>
           <CardContent className="space-y-2">
             {recent.map((item) => (
-              <button
+              <div
                 key={item.id}
-                className="flex min-h-12 w-full items-center justify-between rounded-lg border border-border px-3 py-2 text-left text-sm hover:bg-muted"
-                onClick={() => {
-                  loadImport(item.id)
-                  window.history.replaceState(null, "", `/import?id=${item.id}`)
-                }}
+                className="flex min-h-12 w-full items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm"
               >
-                <span className="truncate">{item.fileName || item.id}</span>
-                <Badge variant="outline">{item.status}</Badge>
-              </button>
+                <button
+                  className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-2 text-left hover:opacity-80"
+                  onClick={() => {
+                    loadImport(item.id)
+                    window.history.replaceState(null, "", `/import?id=${item.id}`)
+                  }}
+                >
+                  <span className="truncate">{item.fileName || item.id}</span>
+                  <Badge variant="outline">{item.status}</Badge>
+                </button>
+                {item.status === "review" && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-9 shrink-0 text-terracotta hover:text-terracotta"
+                    onClick={() => handleDiscard(item.id)}
+                    disabled={loading}
+                  >
+                    Discard
+                  </Button>
+                )}
+                {item.status === "committed" && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-9 shrink-0"
+                    onClick={() => handleUndo(item.id)}
+                    disabled={loading}
+                  >
+                    Undo
+                  </Button>
+                )}
+              </div>
             ))}
           </CardContent>
         </Card>
